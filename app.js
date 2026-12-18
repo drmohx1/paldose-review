@@ -482,7 +482,9 @@ async function loadDefault(){
       const list = Array.isArray(raw) ? raw : (raw.items || []);
       const items = list.map(normItem).filter(Boolean);
       if (!items.length) continue;
-      applyDataset(items, { source:'default', file:'النسخة المحفوظة', generated: raw.generated || '' });
+      const live = url === PACKAGE_JSON;
+      applyDataset(items, { source: live ? 'live' : 'default',
+        file: live ? 'paldose.json (من السيرفر)' : 'النسخة المحفوظة', generated: raw.generated || '' });
       $('#onb').classList.add('hide');
       POS = firstUndecided(); saveUI(); paint();
       runLinkCheck(false);
