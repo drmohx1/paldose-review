@@ -35,13 +35,14 @@ function saveData(){
 /* ---------- items ---------- */
 function normItem(it){
   if (!it || !it.code) return null;
-  const url = it.url || null, gen = it.generated_url || null;
-  if (!url && !gen) return null;                       // never show an item with no picture
+  // accepts both a raw package record (url / generated_url) and one we stored ourselves (img)
+  const src = it.url || it.img || null, gen = it.generated_url || null;
+  if (!src && !gen) return null;                       // never show an item with no picture
   return {
     code: it.code, name: (it.name || '').trim(), company: it.company || '',
-    market: it.market || '', state: it.state || '', img: url || gen,
-    gen: !url && !!gen, kind: it.image_kind || '', flags: it.flags || [],
-    reason: it.reason || '', zero: it.zero_type || ''
+    market: it.market || '', state: it.state || '', img: src || gen,
+    gen: (it.gen != null ? !!it.gen : (!src && !!gen)), kind: it.image_kind || it.kind || '',
+    flags: it.flags || [], reason: it.reason || '', zero: it.zero_type || ''
   };
 }
 
