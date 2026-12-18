@@ -63,26 +63,50 @@ function rebuildOrder(keepPos){
       if (UI.filter === 'photos' ? it.state === 'photograph' : true) ORDER.push(i);
     }
   }
+  if (!ORDER.length){ POS = 0; return; }
   const at = prev ? ORDER.findIndex(i => DATA.items[i].code === prev) : -1;
-  POS = at >= 0 ? at : firstUndecided();
+  if (at >= 0 && !DEC[DATA.items[ORDER[at]].code]){ POS = at; return; }
+  const p = firstUndecided(at >= 0 ? at : 0);
+  POS = p >= 0 ? p : ORDER.length;      // ORDER.length means: nothing undecided left
 }
-function firstUndecided(){
-  for (let p=0;p<ORDER.length;p++) if (!DEC[DATA.items[ORDER[p]].code]) return p;
-  return 0;
+function firstUndecided(from){
+  const n = ORDER.length; if (!n) return -1;
+  const start = (((from || 0) % n) + n) % n;
+  for (let k=0;k<n;k++){
+    const p = (start + k) % n;
+    if (!DEC[DATA.items[ORDER[p]].code]) return p;
+  }
+  return -1;
 }
-function currentItem(){ return ORDER.length ? DATA.items[ORDER[Math.min(POS, ORDER.length-1)]] : null; }
+function nextUndecided(from){
+  const n = ORDER.length; if (!n) return -1;
+  for (let k=1;k<=n;k++){
+    const p = (from + k) % n;
+    if (!DEC[DATA.items[ORDER[p]].code]) return p;
+  }
+  return -1;
+}
+function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
 function filterLabel(){ return UI.filter === 'photos' ? 'الصور الحقيقية' : 'كل اللي إله صورة'; }
 function filterCount(){ return ORDER.length; }
 
 /* ---------- decisions ---------- */
 function decide(item, s, reason){
-  if (!item) return;
+  if (!item || DEC[item.code]) return false;   // a code gets exactly one decision, ever
   DEC[item.code] = { s, r: (reason||'').trim(), t: Date.now() };
   UI.undo = UI.undo.filter(c => c !== item.code);
   UI.undo.push(item.code);
   if (UI.undo.length > 200) UI.undo.shift();
   saveDec(); saveUI();
+  return true;
+}
+function undoCode(code){
+  if (!code || !DEC[code]) return null;
+  delete DEC[code];
+  UI.undo = UI.undo.filter(c => c !== code);
+  saveDec(); saveUI();
+  return itemByCode(code);
 }
 function undoLast(){
   const code = UI.undo.pop();
@@ -97,13 +121,14 @@ function undoLast(){
   return it;
 }
 function counts(){
-  let ok=0, no=0, broken=0;
-  for (const i of ORDER){
-    const it = DATA.items[i], d = DEC[it.code];
-    if (d) d.s === 'a' ? ok++ : no++;
-    if (LINKS[it.img] && !LINKS[it.img].ok) broken++;
-  }
-  return { ok, no, rest: Math.max(0, ORDER.length - ok - no), total: ORDER.length, broken };
+  const items = DATA ? DATA.items : [];
+  const present = new Set(items.map(i => i.code));
+  let ok=0, no=0;
+  for (const code in DEC){ if (present.has(code)) (DEC[code].s === 'a' ? ok++ : no++); }
+  let broken = 0;
+  for (const it of items) if (LINKS[it.img] && !LINKS[it.img].ok) broken++;
+  const total = items.length;
+  return { ok, no, rest: Math.max(0, total - ok - no), total, filterTotal: ORDER.length, broken };
 }
 function allCounts(){
   let ok=0,no=0;
@@ -275,10 +300,14 @@ function paintStats(){
   const tot = Math.max(1, c.total);
   $('#barA').style.width = (c.ok / tot * 100) + '%';
   $('#barR').style.width = (c.no / tot * 100) + '%';
-  $('#btnUndo').disabled = !UI.undo.length;
-  $('#hint').textContent = c.total
-    ? (UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
-    : 'ما في صور بهالفلتر';
+  const it0 = currentItem();
+  const decidedNow = it0 && DEC[it0.code];
+  $('#btnUndo').disabled = !(decidedNow || UI.undo.length);
+  $('#hint').textContent = decidedNow
+    ? (it0.code + ' محكوم سابقاً: ' + (decidedNow.s === 'a' ? 'معتمد' : 'مرفوض') + ' · اضغط تراجع لتغييره')
+    : (c.filterTotal
+        ? (UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
+        : 'ما في صور بهالفلتر');
 }
 
 function stateBadges(it){
@@ -382,12 +411,13 @@ function bindSwipe(card, it){
 
 /* ---------- decisions ---------- */
 function approve(){
-  const it = currentItem(); if (!it) return;
+  const it = currentItem(); if (!it || DEC[it.code]) return;
   decide(it, 'a', '');
   animateOut(1);
 }
 function reject(reason){
-  const it = pendingReject || currentItem(); if (!it) return;
+  const it = pendingReject || currentItem();
+  if (!it || DEC[it.code]) { pendingReject = null; closeSheet('reason'); return; }
   decide(it, 'r', reason || '');
   pendingReject = null; closeSheet('reason');
   animateOut(-1);
@@ -399,11 +429,16 @@ function animateOut(dir){
     card.style.transform = 'translate(' + (dir * 130) + '%,0) rotate(' + (dir * 14) + 'deg)';
     card.style.opacity = '0';
   }
-  setTimeout(() => { POS = Math.min(POS + 1, Math.max(0, ORDER.length - 1)); saveUI(); paint(); }, 210);
+  setTimeout(() => {
+    const p = nextUndecided(POS);
+    POS = p >= 0 ? p : ORDER.length;      // nothing undecided left -> finished state
+    saveUI(); paint();
+  }, 210);
 }
 
 /* ---------- reason sheet ---------- */
 function openReason(it){
+  if (it && DEC[it.code]){ toast(it.code + ' محكوم سابقاً — تراجع أولاً إذا بدك تغيّره'); return; }
   pendingReject = it;
   $('#reasonText').value = '';
   $('#btnRejectSave').disabled = true;
@@ -465,7 +500,7 @@ function importFile(file){
     applyDataset(items, { source:'import', file:file.name, generated: raw.generated || '' });
     $('#onb').classList.add('hide');
     closeSheet('menu');
-    POS = firstUndecided(); saveUI(); paint();
+    POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length; saveUI(); paint();
     toast('تم الاستيراد: ' + items.length.toLocaleString('en-US') + ' صورة');
     runLinkCheck(false);
   };
@@ -486,7 +521,7 @@ async function loadDefault(){
       applyDataset(items, { source: live ? 'live' : 'default',
         file: live ? 'paldose.json (من السيرفر)' : 'النسخة المحفوظة', generated: raw.generated || '' });
       $('#onb').classList.add('hide');
-      POS = firstUndecided(); saveUI(); paint();
+      POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length; saveUI(); paint();
       runLinkCheck(false);
       return true;
     }catch(e){ /* next */ }
@@ -544,6 +579,13 @@ function boot(){
   $('#btnApprove').onclick = approve;
   $('#btnReject').onclick = () => { const it = currentItem(); if (it) openReason(it); };
   $('#btnUndo').onclick = () => {
+    const cur = currentItem();
+    if (cur && DEC[cur.code]){
+      undoCode(cur.code);
+      toast('انحذف الحكم عن ' + cur.code);
+      paint();
+      return;
+    }
     const it = undoLast();
     if (it){ paint(); toast('رجعنا ' + it.code); } else toast('ما في شي نتراجع عنه');
   };
