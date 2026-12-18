@@ -1,0 +1,600 @@
+/* ===== PALDOSE image review — data layer ===== */
+'use strict';
+const LS = { data:'pdr.data.v1', dec:'pdr.dec.v1', links:'pdr.links.v1', ui:'pdr.ui.v1' };
+const PACKAGE_JSON = 'https://drmohx1.github.io/paldose-packs/paldose.json';
+const FALLBACK_JSON = './fallback.json';
+const APP_VERSION = '1.0.0';
+
+let DATA = null;   // { imported_at, source, generated, items:[...] }
+let DEC  = {};     // code -> { s:'a'|'r', r:string, t:epochms }
+let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
+let UI = { filter:'photos', cur:null, undo:[] };
+let ORDER = [];    // indexes into DATA.items for the active filter
+let POS = 0;
+
+/* ---------- storage ---------- */
+function jread(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function jwrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ console.warn('ls full', k, e); return false; } }
+
+function loadAll(){
+  DEC  = jread(LS.dec, {}) || {};
+  LINKS= jread(LS.links, {}) || {};
+  UI   = Object.assign({ filter:'photos', cur:null, undo:[] }, jread(LS.ui, {}) || {});
+  DATA = jread(LS.data, null);
+  if (DATA && DATA.items) DATA.items = DATA.items.map(normItem).filter(Boolean);
+}
+function saveDec(){ jwrite(LS.dec, DEC); }
+function saveUI(){ jwrite(LS.ui, UI); }
+function saveLinks(){ jwrite(LS.links, LINKS); }
+function saveData(){
+  const ok = jwrite(LS.data, DATA);
+  if (!ok) toast('مساحة التخزين مليانة — الملف كبير كتير للحفظ');
+  return ok;
+}
+
+/* ---------- items ---------- */
+function normItem(it){
+  if (!it || !it.code) return null;
+  const url = it.url || null, gen = it.generated_url || null;
+  if (!url && !gen) return null;                       // never show an item with no picture
+  return {
+    code: it.code, name: (it.name || '').trim(), company: it.company || '',
+    market: it.market || '', state: it.state || '', img: url || gen,
+    gen: !url && !!gen, kind: it.image_kind || '', flags: it.flags || [],
+    reason: it.reason || '', zero: it.zero_type || ''
+  };
+}
+
+function applyDataset(items, meta){
+  DATA = { imported_at: new Date().toISOString(), source: meta.source || 'import',
+           generated: meta.generated || '', file: meta.file || '', items };
+  saveData();
+  rebuildOrder(true);
+  paintSource();
+}
+
+function rebuildOrder(keepPos){
+  const prev = keepPos && currentItem() ? currentItem().code : null;
+  ORDER = [];
+  if (DATA && DATA.items){
+    for (let i=0;i<DATA.items.length;i++){
+      const it = DATA.items[i];
+      if (UI.filter === 'photos' ? it.state === 'photograph' : true) ORDER.push(i);
+    }
+  }
+  const at = prev ? ORDER.findIndex(i => DATA.items[i].code === prev) : -1;
+  POS = at >= 0 ? at : firstUndecided();
+}
+function firstUndecided(){
+  for (let p=0;p<ORDER.length;p++) if (!DEC[DATA.items[ORDER[p]].code]) return p;
+  return 0;
+}
+function currentItem(){ return ORDER.length ? DATA.items[ORDER[Math.min(POS, ORDER.length-1)]] : null; }
+function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
+function filterLabel(){ return UI.filter === 'photos' ? 'الصور الحقيقية' : 'كل اللي إله صورة'; }
+function filterCount(){ return ORDER.length; }
+
+/* ---------- decisions ---------- */
+function decide(item, s, reason){
+  if (!item) return;
+  DEC[item.code] = { s, r: (reason||'').trim(), t: Date.now() };
+  UI.undo = UI.undo.filter(c => c !== item.code);
+  UI.undo.push(item.code);
+  if (UI.undo.length > 200) UI.undo.shift();
+  saveDec(); saveUI();
+}
+function undoLast(){
+  const code = UI.undo.pop();
+  if (!code) return null;
+  delete DEC[code];
+  saveDec(); saveUI();
+  const it = itemByCode(code);
+  if (it){
+    const p = ORDER.findIndex(i => DATA.items[i].code === code);
+    if (p >= 0) POS = p;
+  }
+  return it;
+}
+function counts(){
+  let ok=0, no=0, broken=0;
+  for (const i of ORDER){
+    const it = DATA.items[i], d = DEC[it.code];
+    if (d) d.s === 'a' ? ok++ : no++;
+    if (LINKS[it.img] && !LINKS[it.img].ok) broken++;
+  }
+  return { ok, no, rest: Math.max(0, ORDER.length - ok - no), total: ORDER.length, broken };
+}
+function allCounts(){
+  let ok=0,no=0;
+  for (const it of (DATA ? DATA.items : [])){ const d = DEC[it.code]; if (d) d.s==='a'?ok++:no++; }
+  return {ok,no};
+}
+
+/* ---------- image urls / link check ---------- */
+function allImageUrls(){
+  const set = new Set();
+  for (const it of (DATA ? DATA.items : [])) if (it.img) set.add(it.img);
+  return [...set];
+}
+let CHK = { running:false, total:0, done:0, broken:0, started:0 };
+
+async function checkOne(url){
+  const t = Date.now();
+  try{
+    const r = await fetch(url, { method:'HEAD', cache:'no-store' });
+    const ct = (r.headers.get('content-type')||'').toLowerCase();
+    if (r.ok && (ct.startsWith('image/') || ct === '')) return { ok:true, st:r.status, ct, t };
+    if (r.status === 405 || r.status === 403 || !r.ok) {
+      const r2 = await fetch(url, { method:'GET', cache:'no-store', headers:{ Range:'bytes=0-1023' } });
+      const ct2 = (r2.headers.get('content-type')||'').toLowerCase();
+      return { ok: r2.ok && ct2.startsWith('image/'), st:r2.status, ct:ct2, t };
+    }
+    return { ok:false, st:r.status, ct, t };
+  }catch(e){
+    try{
+      const r2 = await fetch(url, { method:'GET', cache:'no-store', headers:{ Range:'bytes=0-1023' } });
+      const ct2 = (r2.headers.get('content-type')||'').toLowerCase();
+      return { ok: r2.ok && ct2.startsWith('image/'), st:r2.status, ct:ct2, t };
+    }catch(e2){ return { ok:false, st:0, ct:'', t }; }
+  }
+}
+
+async function runLinkCheck(force){
+  if (CHK.running || !DATA) return;
+  const urls = allImageUrls().filter(u => force || !LINKS[u]);
+  CHK = { running:true, total:urls.length, done:0, broken:0, started:Date.now() };
+  if (!urls.length){ CHK.running=false; onCheckProgress(); toast('كل الروابط مفحوصة'); return; }
+  paintCheck();
+  let cursor = 0, sinceSave = 0;
+  const worker = async () => {
+    while (cursor < urls.length){
+      const u = urls[cursor++];
+      const res = await checkOne(u);
+      LINKS[u] = res;
+      CHK.done++; if (!res.ok) CHK.broken++;
+      if (++sinceSave >= 30){ sinceSave = 0; saveLinks(); onCheckProgress(); }
+      else if (CHK.done % 5 === 0) onCheckProgress();
+    }
+  };
+  await Promise.all(Array.from({length:6}, worker));
+  saveLinks(); CHK.running = false; onCheckProgress();
+  toast(CHK.broken ? ('خلص الفحص: ' + CHK.broken + ' رابط مكسور') : 'خلص الفحص: كل الروابط شغالة');
+}
+
+function checkStats(){
+  const urls = allImageUrls();
+  let done=0, broken=0;
+  for (const u of urls){ if (LINKS[u]){ done++; if (!LINKS[u].ok) broken++; } }
+  return { total: urls.length, done, broken };
+}
+
+/* ---------- export ---------- */
+function isoNow(){ return new Date().toISOString(); }
+function stamp(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+function meta(){ return { file: DATA.file || '', imported_at: DATA.imported_at, generated: DATA.generated || '', filter: UI.filter }; }
+
+function buildExport(){
+  const st = stamp();
+  const approved = [], rejected = [], broken = [];
+  for (const it of DATA.items){
+    const d = DEC[it.code];
+    if (d && d.s === 'a') approved.push({ code: it.code, name: it.name, company: it.company,
+      url: it.img, decided_at: new Date(d.t).toISOString() });
+    if (d && d.s === 'r') rejected.push({ code: it.code, name: it.name, company: it.company,
+      url: it.img, reason: d.r || '', decided_at: new Date(d.t).toISOString() });
+    if (LINKS[it.img] && !LINKS[it.img].ok) broken.push({ code: it.code, name: it.name,
+      url: it.img, status: LINKS[it.img].st || 0 });
+  }
+  const decisions = {};
+  for (const code in DEC) decisions[code] = {
+    status: DEC[code].s === 'a' ? 'approved' : 'rejected',
+    reason: DEC[code].r || '', decided_at: new Date(DEC[code].t).toISOString()
+  };
+  const head = { app:'PALDOSE image review', version:APP_VERSION, exported_at: isoNow(), source: meta() };
+  const csv = rows => 'code,name,status,reason,image_url,decided_at\n' + rows.map(r =>
+      [r.code, r.name, r.status, r.reason, r.url, r.decided_at].map(v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"').join(',')
+    ).join('\n');
+  const csvRows = approved.map(r => ({...r, status:'approved', reason:''}))
+    .concat(rejected.map(r => ({...r, status:'rejected', reason:r.reason})));
+
+  return {
+    counts: { approved: approved.length, rejected: rejected.length, broken: broken.length,
+              decided: approved.length + rejected.length, total: DATA.items.length },
+    files: [
+      { name: 'paldose-approved-' + st + '.json', mime:'application/json',
+        text: JSON.stringify({ ...head, list:'approved', count: approved.length, items: approved }, null, 1) },
+      { name: 'paldose-modifications-' + st + '.json', mime:'application/json',
+        text: JSON.stringify({ ...head, list:'modifications', count: rejected.length, items: rejected }, null, 1) },
+      { name: 'paldose-broken-links-' + st + '.json', mime:'application/json',
+        text: JSON.stringify({ ...head, list:'broken_links', count: broken.length, items: broken }, null, 1) },
+      { name: 'paldose-review-' + st + '.csv', mime:'text/csv',
+        text: csv(csvRows) },
+      { name: 'paldose-full-backup-' + st + '.json', mime:'application/json',
+        text: JSON.stringify({ ...head, list:'full', counts: { approved: approved.length, rejected: rejected.length,
+          broken: broken.length, total: DATA.items.length },
+          items: DATA.items.map(it => { const d = DEC[it.code]; return { code: it.code, name: it.name, company: it.company,
+            url: it.img, status: d ? (d.s === 'a' ? 'approved' : 'rejected') : 'undecided',
+            reason: d ? (d.r || '') : '', decided_at: d ? new Date(d.t).toISOString() : null,
+            link_ok: LINKS[it.img] ? !!LINKS[it.img].ok : null }; }),
+          decisions, broken_links: broken }, null, 1) }
+    ]
+  };
+}
+
+function downloadText(name, text, mime){
+  const blob = new Blob([text], { type: (mime||'application/json') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  return url;
+}
+
+/* ===== PALDOSE image review — UI layer ===== */
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+
+const STATE_LABEL = {
+  photograph:'صورة حقيقية', official_artwork:'رسم رسمي', wrong_product:'منتج غلط',
+  held:'موقوف', unjudged:'ما انفحص', zero:'بلا صورة'
+};
+const CHIPS = ['صورة منتج تاني','اللوجو/الستيكر مغطي العلبة','الصورة مو واضحة','بدها تدوير','بدها قص','دقة واطية','فيها علامة مائية'];
+
+let pendingReject = null;
+let lastExport = null;
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- painting ---------- */
+function paintSource(){
+  const line = $('#srcLine');
+  if (!DATA){ line.textContent = 'ما في ملف مستورد بعد'; return; }
+  const n = filterCount().toLocaleString('en-US');
+  const when = new Date(DATA.imported_at);
+  const f = DATA.file || (DATA.source === 'default' ? 'النسخة المحفوظة' : 'ملف');
+  line.textContent = f + ' · ' + n + ' ' + (UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة') +
+    ' · ' + when.toLocaleDateString('ar-EG', { day:'numeric', month:'short' });
+}
+
+function paintStats(){
+  const c = counts();
+  $('#nOk').textContent = c.ok.toLocaleString('en-US');
+  $('#nNo').textContent = c.no.toLocaleString('en-US');
+  $('#nRest').textContent = c.rest.toLocaleString('en-US');
+  const tot = Math.max(1, c.total);
+  $('#barA').style.width = (c.ok / tot * 100) + '%';
+  $('#barR').style.width = (c.no / tot * 100) + '%';
+  $('#btnUndo').disabled = !UI.undo.length;
+  $('#hint').textContent = c.total
+    ? (UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
+    : 'ما في صور بهالفلتر';
+}
+
+function stateBadges(it){
+  const out = [];
+  const lbl = STATE_LABEL[it.state];
+  if (lbl && it.state !== 'photograph') out.push(['', lbl]);
+  if (it.gen) out.push(['', 'صورة مولّدة']);
+  if (LINKS[it.img] && !LINKS[it.img].ok) out.push(['bad', 'رابط مكسور']);
+  if (DEC[it.code]) out.push(['dec', DEC[it.code].s === 'a' ? 'معتمد سابقاً' : 'مرفوض سابقاً']);
+  return out;
+}
+
+function paint(){
+  paintStats(); paintSource(); paintCheck();
+  const deck = $('#deck');
+  deck.innerHTML = '';
+  const it = currentItem();
+  if (!it){
+    deck.appendChild(el('div', 'empty', DATA
+      ? '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.'
+      : '<b>ما في ملف</b>استورد paldose.json من القائمة.'));
+    return;
+  }
+  const card = el('div', 'card'); card.id = 'card';
+  const photo = el('div', 'photo');
+  photo.appendChild(el('div', 'spinner', '<div class="spin"></div>'));
+  const img = new Image();
+  img.alt = it.name; img.decoding = 'async'; img.className = 'loading';
+  img.onload = () => { img.classList.remove('loading'); img.classList.add('ready');
+    const sp = photo.querySelector('.spinner'); if (sp) sp.remove(); };
+  img.onerror = () => {
+    const sp = photo.querySelector('.spinner'); if (sp) sp.remove();
+    LINKS[it.img] = { ok:false, st:0, ct:'', t:Date.now() }; saveLinks();
+    const b = card.querySelector('.badges'); if (b && !b.textContent.includes('مكسور')) b.appendChild(el('span','badge bad','رابط مكسور'));
+  };
+  img.src = it.img;
+  photo.appendChild(img);
+
+  const name = el('div', 'name');
+  name.appendChild(el('h2', null, escapeHtml(it.name)));
+  const sub = el('div', 'sub');
+  if (it.company) sub.appendChild(el('em', null, escapeHtml(it.company)));
+  name.appendChild(sub);
+
+  const foot = el('div', 'foot');
+  foot.appendChild(el('div', 'code', it.code));
+  foot.appendChild(el('div', 'meta', escapeHtml(it.kind || it.market || '')));
+
+  const badges = el('div', 'badges');
+  stateBadges(it).forEach(([cls, txt]) => badges.appendChild(el('span', 'badge ' + cls, escapeHtml(txt))));
+
+  const tOk = el('div', 'tint ok', '<span>اعتماد</span>');
+  const tNo = el('div', 'tint no', '<span>رفض</span>');
+
+  UI.cur = it.code;
+  card.append(photo, name, foot, badges, tOk, tNo);
+  deck.appendChild(card);
+  bindSwipe(card, it);
+
+  // preload the next two
+  for (let k = 1; k <= 2; k++){
+    const nx = ORDER[POS + k]; if (nx != null){ const im = new Image(); im.src = DATA.items[nx].img; }
+  }
+}
+function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- swipe ---------- */
+function bindSwipe(card, it){
+  let sx = 0, sy = 0, dx = 0, dy = 0, down = false, moved = false;
+  const tOk = card.querySelector('.tint.ok'), tNo = card.querySelector('.tint.no');
+  const start = e => {
+    if (e.target.closest('a,button')) return;
+    down = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    card.style.transition = 'none';
+    try { card.setPointerCapture(e.pointerId); } catch(_){}
+  };
+  const move = e => {
+    if (!down) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+    card.style.transform = 'translate(' + dx + 'px,' + (dy * .18) + 'px) rotate(' + (dx / 22) + 'deg)';
+    const p = Math.min(1, Math.abs(dx) / 130);
+    if (dx > 0){ tOk.style.opacity = p; tNo.style.opacity = 0; }
+    else { tNo.style.opacity = p; tOk.style.opacity = 0; }
+  };
+  const end = () => {
+    if (!down) return; down = false;
+    card.style.transition = 'transform .2s ease-out';
+    if (dx > 96){ approve(); }
+    else if (dx < -96){ card.style.transform = ''; tOk.style.opacity = 0; tNo.style.opacity = 0; openReason(it); }
+    else { card.style.transform = ''; tOk.style.opacity = 0; tNo.style.opacity = 0; }
+  };
+  card.addEventListener('pointerdown', start);
+  card.addEventListener('pointermove', move);
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+/* ---------- decisions ---------- */
+function approve(){
+  const it = currentItem(); if (!it) return;
+  decide(it, 'a', '');
+  animateOut(1);
+}
+function reject(reason){
+  const it = pendingReject || currentItem(); if (!it) return;
+  decide(it, 'r', reason || '');
+  pendingReject = null; closeSheet('reason');
+  animateOut(-1);
+}
+function animateOut(dir){
+  const card = $('#card');
+  if (card){
+    card.style.transition = 'transform .24s ease-in, opacity .24s';
+    card.style.transform = 'translate(' + (dir * 130) + '%,0) rotate(' + (dir * 14) + 'deg)';
+    card.style.opacity = '0';
+  }
+  setTimeout(() => { POS = Math.min(POS + 1, Math.max(0, ORDER.length - 1)); saveUI(); paint(); }, 210);
+}
+
+/* ---------- reason sheet ---------- */
+function openReason(it){
+  pendingReject = it;
+  $('#reasonText').value = '';
+  $('#btnRejectSave').disabled = true;
+  const wrap = $('#chips'); wrap.innerHTML = '';
+  CHIPS.forEach(txt => {
+    const b = el('button', 'chip', escapeHtml(txt));
+    b.onclick = () => {
+      b.classList.toggle('on');
+      const ta = $('#reasonText');
+      const chosen = [...wrap.querySelectorAll('.chip.on')].map(x => x.textContent);
+      ta.value = chosen.join('، ');
+      $('#btnRejectSave').disabled = !ta.value.trim();
+    };
+    wrap.appendChild(b);
+  });
+  $('#reasonLead').textContent = it.code + ' — ' + it.name;
+  openSheet('reason');
+  setTimeout(() => $('#reasonText').focus({ preventScroll:true }), 220);
+}
+
+/* ---------- sheets ---------- */
+function openSheet(name){ $('#sheet' + cap(name)).classList.add('open'); }
+function closeSheet(name){ $('#sheet' + cap(name)).classList.remove('open'); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------- link check ui ---------- */
+function paintCheck(){
+  const s = CHK.running ? { done:CHK.done, total:CHK.total, broken:CHK.broken }
+                        : checkStats();
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  $('#checkBar').style.width = pct + '%';
+  $('#checkLabel').textContent = CHK.running
+    ? ('فُحص ' + s.done.toLocaleString('en-US') + ' / ' + s.total.toLocaleString('en-US'))
+    : (s.done ? ('مفحوص ' + s.done.toLocaleString('en-US') + ' · مكسور ' + s.broken.toLocaleString('en-US'))
+              : 'ما بلّش');
+  $('#btnCheck').textContent = CHK.running ? '…' : 'افحص';
+  $('#btnCheck').disabled = CHK.running;
+  $('#checkNote').textContent = s.broken
+    ? (s.broken.toLocaleString('en-US') + ' رابط مكسور — بتشوفهن معلّمين على الكرت، وبينزلوا بقائمة لحالها بالتصدير.')
+    : 'بيفحص كل رابط صورة بالملف وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.';
+}
+let checkPaintT = null;
+function onCheckProgress(){
+  if (checkPaintT) return;
+  checkPaintT = requestAnimationFrame(() => { checkPaintT = null; paintCheck(); });
+}
+
+/* ---------- import ---------- */
+function importFile(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    let raw;
+    try { raw = JSON.parse(String(fr.result)); }
+    catch(e){ toast('الملف مو JSON صالح'); return; }
+    const list = Array.isArray(raw) ? raw : (raw.items || raw.drugs || raw.data);
+    if (!Array.isArray(list)){ toast('الملف ما فيه قائمة أدوية'); return; }
+    const items = list.map(normItem).filter(Boolean);
+    if (!items.length){ toast('ما لقيت ولا صورة بالملف'); return; }
+    applyDataset(items, { source:'import', file:file.name, generated: raw.generated || '' });
+    $('#onb').classList.add('hide');
+    closeSheet('menu');
+    POS = firstUndecided(); saveUI(); paint();
+    toast('تم الاستيراد: ' + items.length.toLocaleString('en-US') + ' صورة');
+    runLinkCheck(false);
+  };
+  fr.readAsText(file);
+}
+
+async function loadDefault(){
+  toast('عم نجيب النسخة المحفوظة…');
+  for (const url of [PACKAGE_JSON, FALLBACK_JSON]){
+    try{
+      const r = await fetch(url, { cache:'no-store' });
+      if (!r.ok) continue;
+      const raw = await r.json();
+      const list = Array.isArray(raw) ? raw : (raw.items || []);
+      const items = list.map(normItem).filter(Boolean);
+      if (!items.length) continue;
+      applyDataset(items, { source:'default', file:'النسخة المحفوظة', generated: raw.generated || '' });
+      $('#onb').classList.add('hide');
+      POS = firstUndecided(); saveUI(); paint();
+      runLinkCheck(false);
+      return true;
+    }catch(e){ /* next */ }
+  }
+  toast('ما قدرنا نجيب النسخة المحفوظة — استورد الملف');
+  return false;
+}
+
+/* ---------- export ---------- */
+function doExport(){
+  if (!DATA){ toast('ما في ملف'); return; }
+  const ex = buildExport();
+  lastExport = ex;
+  const box = $('#exportFiles'); box.innerHTML = '';
+  ex.files.forEach((f, i) => {
+    setTimeout(() => downloadText(f.name, f.text, f.mime), i * 420);
+    const row = el('div', 'file');
+    const url = URL.createObjectURL(new Blob([f.text], { type: f.mime + ';charset=utf-8' }));
+    row.innerHTML = '<div class="grow"><span>' + escapeHtml(f.name) + '</span><small>' +
+      (f.text.length / 1024).toFixed(1) + ' KB</small></div>' +
+      '<a download="' + escapeHtml(f.name) + '" href="' + url + '">نزّل</a>';
+    box.appendChild(row);
+  });
+  const c = ex.counts;
+  $('#exportLead').textContent = 'معتمد ' + c.approved + ' · مرفوض ' + c.rejected + ' · روابط مكسورة ' + c.broken +
+    ' · من أصل ' + c.total + ' صورة بالملف.';
+  const shareBtn = $('#btnShare');
+  if (shareBtn){
+    let canShare = false;
+    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [shareFile(ex.files[0])] })); } catch(e){}
+    shareBtn.style.display = canShare ? 'flex' : 'none';
+    shareBtn.onclick = async () => {
+      try { await navigator.share({ files: ex.files.map(f => shareFile(f)), title: 'قوائم مراجعة PALDOSE' }); }
+      catch(e){ toast('ما نفع المشاركة — اضغط نزّل على كل ملف'); }
+    };
+  }
+  openSheet('export');
+}
+function shareFile(f){ return new File([f.text], f.name, { type: f.mime }); }
+
+/* ---------- wiring ---------- */
+function boot(){
+  loadAll();
+  if (DATA && DATA.items && DATA.items.length){
+    $('#onb').classList.add('hide');
+    rebuildOrder(true);
+    const saved = UI.cur && itemByCode(UI.cur);
+    if (saved){ const p = ORDER.findIndex(i => DATA.items[i].code === UI.cur); if (p >= 0) POS = p; }
+    paint();
+    if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
+  } else {
+    paint();
+  }
+
+  $('#btnApprove').onclick = approve;
+  $('#btnReject').onclick = () => { const it = currentItem(); if (it) openReason(it); };
+  $('#btnUndo').onclick = () => {
+    const it = undoLast();
+    if (it){ paint(); toast('رجعنا ' + it.code); } else toast('ما في شي نتراجع عنه');
+  };
+  $('#btnRejectSave').onclick = () => { const v = $('#reasonText').value.trim(); if (v) reject(v); };
+  $('#btnRejectNoReason').onclick = () => reject('');
+  $('#reasonText').addEventListener('input', e => { $('#btnRejectSave').disabled = !e.target.value.trim(); });
+
+  document.querySelectorAll('[data-close]').forEach(s => s.onclick = () => closeSheet(s.dataset.close));
+  $('#btnMenu').onclick = () => { paintMenu(); openSheet('menu'); };
+  $('#btnImport').onclick = () => $('#fileInput').click();
+  $('#onbImport').onclick = () => $('#fileInput').click();
+  $('#onbDefault').onclick = loadDefault;
+  $('#fileInput').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
+
+  $('#segFilter').querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (UI.filter === b.dataset.f) return;
+    UI.filter = b.dataset.f; saveUI(); rebuildOrder(false); paint(); paintMenu();
+  });
+  $('#btnJump').onclick = jump;
+  $('#jumpCode').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
+  $('#btnCheck').onclick = () => runLinkCheck(true);
+  $('#btnExport').onclick = () => { closeSheet('menu'); setTimeout(doExport, 120); };
+  $('#btnExportAgain').onclick = () => { if (lastExport) lastExport.files.forEach((f,i) => setTimeout(() => downloadText(f.name, f.text, f.mime), i*420)); };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input,textarea')) return;
+    if (e.key === 'ArrowRight') approve();
+    if (e.key === 'ArrowLeft'){ const it = currentItem(); if (it) openReason(it); }
+    if (e.key === 'Backspace'){ e.preventDefault(); $('#btnUndo').click(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ saveUI(); paintCheck(); } });
+  window.addEventListener('beforeunload', saveUI);
+  setInterval(saveUI, 4000);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function paintMenu(){
+  $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
+  $('#filterNote').textContent = UI.filter === 'photos'
+    ? 'الصور الحقيقية بس — اللي بدها عينك (' + filterCount().toLocaleString('en-US') + ').'
+    : 'كل كود إله صورة، بما فيها الرسوم والصور المولّدة (' + filterCount().toLocaleString('en-US') + ').';
+  $('#importInfo').textContent = DATA ? (DATA.file || 'النسخة المحفوظة') + ' · مستورد ' +
+    new Date(DATA.imported_at).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : 'paldose.json من موبايلك';
+  paintCheck();
+}
+
+function jump(){
+  const q = $('#jumpCode').value.trim().toUpperCase();
+  if (!q) return;
+  const it = itemByCode(q) || (DATA && DATA.items.find(i => i.code.toUpperCase().replace(/[^0-9]/g,'') === q.replace(/[^0-9]/g,'') && q.replace(/[^0-9]/g,'').length > 2));
+  if (!it){ toast('ما لقيت الكود ' + q); return; }
+  if (UI.filter === 'photos' && it.state !== 'photograph'){ UI.filter = 'all'; saveUI(); rebuildOrder(false); }
+  const p = ORDER.findIndex(i => DATA.items[i].code === it.code);
+  if (p < 0){ toast('هاد الكود ما إله صورة'); return; }
+  POS = p; saveUI(); paint(); closeSheet('menu');
+  toast('روحنا لـ ' + it.code);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
