@@ -306,7 +306,7 @@ function paint(){
   const photo = el('div', 'photo');
   photo.appendChild(el('div', 'spinner', '<div class="spin"></div>'));
   const img = new Image();
-  img.alt = it.name; img.decoding = 'async'; img.className = 'loading';
+  img.alt = it.name; img.decoding = 'async'; img.className = 'loading'; img.draggable = false;
   img.onload = () => { img.classList.remove('loading'); img.classList.add('ready');
     const sp = photo.querySelector('.spinner'); if (sp) sp.remove(); };
   img.onerror = () => {
@@ -371,6 +371,7 @@ function bindSwipe(card, it){
   };
   card.addEventListener('pointerdown', e => {
     if (e.target.closest('a,button')) return;
+    e.preventDefault();
     down = true; sx = e.clientX; sy = e.clientY; dx = dy = 0;
     card.style.transition = 'none';
     document.addEventListener('pointermove', move, true);
