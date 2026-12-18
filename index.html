@@ -111,14 +111,14 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 .empty b{color:var(--tx);display:block;font-size:17px;margin-bottom:4px}
 
 /* ---------- actions ---------- */
-.actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 2px 4px}
-.act{height:62px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;
+.actions{display:flex;align-items:center;gap:10px;padding:12px 2px 4px}
+.act{flex:1 1 0;height:62px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;
   font-weight:800;font-size:15.5px;border:1px solid var(--line2);transition:transform .12s,filter .15s}
 .act:active{transform:scale(.96)}
 .act svg{width:24px;height:24px}
 .act.rej{background:linear-gradient(180deg,rgba(217,59,69,.22),rgba(217,59,69,.1));color:#ffb3b8;border-color:rgba(217,59,69,.35)}
 .act.app{background:linear-gradient(180deg,rgba(46,163,106,.26),rgba(46,163,106,.12));color:#c8ffe4;border-color:rgba(46,163,106,.4)}
-.act.undo{width:62px;height:62px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--tx2)}
+.act.undo{flex:0 0 62px;width:62px;height:62px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--tx2)}
 .act[disabled]{opacity:.38;filter:grayscale(.4)}
 .hint{text-align:center;font-size:11.5px;color:var(--tx3);padding:2px 0 0}
 
@@ -339,6 +339,6 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=4"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
