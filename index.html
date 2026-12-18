@@ -31,7 +31,7 @@
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 body{
   margin:0;background:
     radial-gradient(120% 70% at 50% -10%,#0d3a26 0%,rgba(13,58,38,0) 60%),
@@ -45,7 +45,7 @@ body{
 }
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-size:inherit}
 input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
-.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+.app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
   padding:calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 10px) calc(var(--sal) + 12px)}
 
 /* ---------- header ---------- */
@@ -60,7 +60,7 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 .icon-btn:active{transform:scale(.94);background:rgba(255,255,255,.12)}
 
 /* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stats{direction:rtl;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .stat{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);
   border-radius:var(--r-sm);padding:7px 8px;text-align:center}
 .stat b{display:block;font-size:19px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -71,8 +71,8 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 .bar .r{background:linear-gradient(90deg,#8f1f27,#d93b45);transition:width .3s}
 
 /* ---------- stage / card ---------- */
-.stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.deck{position:relative;flex:1;min-height:240px;perspective:1200px}
+.stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.deck{position:relative;flex:1;min-height:0;perspective:1200px}
 .card{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:#08180f;
   border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.55);
   display:flex;flex-direction:column;touch-action:pan-y;will-change:transform;user-select:none}
@@ -235,16 +235,16 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
   </div>
 
   <div class="actions">
-    <button class="act rej" id="btnReject" aria-label="رفض">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      رفض
+    <button class="act app" id="btnApprove" aria-label="اعتماد">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      اعتماد
     </button>
     <button class="act undo" id="btnUndo" aria-label="تراجع" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
     </button>
-    <button class="act app" id="btnApprove" aria-label="اعتماد">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
-      اعتماد
+    <button class="act rej" id="btnReject" aria-label="رفض">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      رفض
     </button>
   </div>
   <div class="hint" id="hint">سواب يمين = اعتماد · سواب يسار = رفض</div>
