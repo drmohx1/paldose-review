@@ -347,34 +347,36 @@ function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c 
 
 /* ---------- swipe ---------- */
 function bindSwipe(card, it){
-  let sx = 0, sy = 0, dx = 0, dy = 0, down = false, moved = false;
+  let sx = 0, sy = 0, dx = 0, dy = 0, down = false;
   const tOk = card.querySelector('.tint.ok'), tNo = card.querySelector('.tint.no');
-  const start = e => {
-    if (e.target.closest('a,button')) return;
-    down = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0;
-    card.style.transition = 'none';
-    try { card.setPointerCapture(e.pointerId); } catch(_){}
-  };
+
   const move = e => {
     if (!down) return;
     dx = e.clientX - sx; dy = e.clientY - sy;
-    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
     card.style.transform = 'translate(' + dx + 'px,' + (dy * .18) + 'px) rotate(' + (dx / 22) + 'deg)';
     const p = Math.min(1, Math.abs(dx) / 130);
     if (dx > 0){ tOk.style.opacity = p; tNo.style.opacity = 0; }
     else { tNo.style.opacity = p; tOk.style.opacity = 0; }
   };
   const end = () => {
-    if (!down) return; down = false;
+    if (!down) return;
+    down = false;
+    document.removeEventListener('pointermove', move, true);
+    document.removeEventListener('pointerup', end, true);
+    document.removeEventListener('pointercancel', end, true);
     card.style.transition = 'transform .2s ease-out';
-    if (dx > 96){ approve(); }
-    else if (dx < -96){ card.style.transform = ''; tOk.style.opacity = 0; tNo.style.opacity = 0; openReason(it); }
+    if (dx > 90){ approve(); }
+    else if (dx < -90){ card.style.transform = ''; tOk.style.opacity = 0; tNo.style.opacity = 0; openReason(it); }
     else { card.style.transform = ''; tOk.style.opacity = 0; tNo.style.opacity = 0; }
   };
-  card.addEventListener('pointerdown', start);
-  card.addEventListener('pointermove', move);
-  card.addEventListener('pointerup', end);
-  card.addEventListener('pointercancel', end);
+  card.addEventListener('pointerdown', e => {
+    if (e.target.closest('a,button')) return;
+    down = true; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    card.style.transition = 'none';
+    document.addEventListener('pointermove', move, true);
+    document.addEventListener('pointerup', end, true);
+    document.addEventListener('pointercancel', end, true);
+  });
 }
 
 /* ---------- decisions ---------- */
