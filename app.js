@@ -260,6 +260,94 @@ function downloadText(name, text, mime){
   return url;
 }
 
+/* ===== minimal ZIP writer (no dependencies, runs in the browser) ===== */
+'use strict';
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+async function deflateRaw(bytes){
+  if (typeof CompressionStream === 'undefined') return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  } catch(e){ return null; }
+}
+
+async function makeZip(files){
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+  for (const f of files){
+    const raw = enc.encode(f.text);
+    let data = raw, method = 0;
+    const packed = await deflateRaw(raw);
+    if (packed && packed.length < raw.length){ data = packed; method = 8; }
+    const crc = crc32(raw);
+    const name = enc.encode(f.name);
+
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);          // UTF-8 names
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, raw.length, true);
+    lv.setUint16(26, name.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(name, 30);
+    parts.push(local, data);
+
+    const cd = new Uint8Array(46 + name.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, raw.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(name, 46);
+    central.push(cd);
+
+    offset += local.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
 /* ===== PALDOSE image review — UI layer ===== */
 'use strict';
 const $ = s => document.querySelector(s);
@@ -531,13 +619,31 @@ async function loadDefault(){
 }
 
 /* ---------- export ---------- */
-function doExport(){
+async function doExport(){
   if (!DATA){ toast('ما في ملف'); return; }
   const ex = buildExport();
   lastExport = ex;
   const box = $('#exportFiles'); box.innerHTML = '';
-  ex.files.forEach((f, i) => {
-    setTimeout(() => downloadText(f.name, f.text, f.mime), i * 420);
+  const zipName = 'paldose-review-' + stamp() + '.zip';
+  let zipBlob = null;
+  try { zipBlob = await makeZip(ex.files); }
+  catch(e){ console.warn('zip failed', e); }
+
+  if (zipBlob){
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = url; a.download = zipName; a.rel = 'noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => a.remove(), 5000);
+    const row = el('div', 'file');
+    row.innerHTML = '<div class="grow"><span>' + escapeHtml(zipName) + '</span><small>' +
+      (zipBlob.size / 1024).toFixed(1) + ' KB · ' + ex.files.length + ' ملفات جواته</small></div>' +
+      '<a download="' + escapeHtml(zipName) + '" href="' + url + '">نزّل</a>';
+    box.appendChild(row);
+    lastZip = { name: zipName, url };
+  }
+
+  ex.files.forEach(f => {
     const row = el('div', 'file');
     const url = URL.createObjectURL(new Blob([f.text], { type: f.mime + ';charset=utf-8' }));
     row.innerHTML = '<div class="grow"><span>' + escapeHtml(f.name) + '</span><small>' +
@@ -545,22 +651,34 @@ function doExport(){
       '<a download="' + escapeHtml(f.name) + '" href="' + url + '">نزّل</a>';
     box.appendChild(row);
   });
+
   const c = ex.counts;
   $('#exportLead').textContent = 'معتمد ' + c.approved + ' · مرفوض ' + c.rejected + ' · روابط مكسورة ' + c.broken +
-    ' · من أصل ' + c.total + ' صورة بالملف.';
+    ' · من أصل ' + c.total + ' صورة بالملف. الملف المضغوط فيه الخمسة مع بعض.';
   const shareBtn = $('#btnShare');
-  if (shareBtn){
+  if (shareBtn && zipBlob){
+    const zf = new File([zipBlob], zipName, { type: 'application/zip' });
     let canShare = false;
-    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [shareFile(ex.files[0])] })); } catch(e){}
+    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [zf] })); } catch(e){}
     shareBtn.style.display = canShare ? 'flex' : 'none';
     shareBtn.onclick = async () => {
-      try { await navigator.share({ files: ex.files.map(f => shareFile(f)), title: 'قوائم مراجعة PALDOSE' }); }
-      catch(e){ toast('ما نفع المشاركة — اضغط نزّل على كل ملف'); }
+      try { await navigator.share({ files: [zf], title: 'قوائم مراجعة PALDOSE' }); }
+      catch(e){ toast('ما نفع المشاركة — اضغط نزّل'); }
     };
   }
   openSheet('export');
 }
 function shareFile(f){ return new File([f.text], f.name, { type: f.mime }); }
+let lastZip = null;
+
+function clearDecisions(){
+  const n = Object.keys(DEC).length;
+  DEC = {}; UI.undo = []; saveDec(); saveUI();
+  rebuildOrder(false);
+  const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
+  saveUI(); paint(); paintMenu();
+  toast(n ? ('انمسح ' + n + ' حكم — بلّشنا من جديد') : 'ما في أحكام تنمسح');
+}
 
 /* ---------- wiring ---------- */
 function boot(){
@@ -608,7 +726,20 @@ function boot(){
   $('#jumpCode').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
   $('#btnCheck').onclick = () => runLinkCheck(true);
   $('#btnExport').onclick = () => { closeSheet('menu'); setTimeout(doExport, 120); };
-  $('#btnExportAgain').onclick = () => { if (lastExport) lastExport.files.forEach((f,i) => setTimeout(() => downloadText(f.name, f.text, f.mime), i*420)); };
+  let clearArmed = 0;
+  $('#btnClear').onclick = () => {
+    const b = $('#btnClear');
+    if (!clearArmed){
+      clearArmed = 1; b.classList.add('armed');
+      b.textContent = 'متأكد؟ اضغط مرة تانية — بينمسح كل شي';
+      setTimeout(() => { if (clearArmed === 1){ clearArmed = 0; b.classList.remove('armed'); b.textContent = 'مسح كل الأحكام والبدء من جديد'; } }, 5000);
+      return;
+    }
+    clearArmed = 0; b.classList.remove('armed');
+    b.textContent = 'مسح كل الأحكام والبدء من جديد';
+    clearDecisions();
+  };
+  $('#btnExportAgain').onclick = () => { if (lastZip){ const a = document.createElement('a'); a.href = lastZip.url; a.download = lastZip.name; a.click(); } };
 
   document.addEventListener('keydown', e => {
     if (e.target.matches('input,textarea')) return;

@@ -209,6 +209,7 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 .seg button{flex:1;height:38px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--tx2)}
 .seg button.on{background:var(--brand2);color:#04140d}
 .note{font-size:11.5px;color:var(--tx3);line-height:1.7;margin:10px 0 0}
+.btn.armed{background:linear-gradient(180deg,#d93b45,#a3262f);color:#fff;border-color:transparent;font-weight:800}
 
 </style>
 </head>
@@ -302,8 +303,9 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
     </div>
     <div class="note" id="checkNote">بيفحص كل رابط صورة بالملف وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.</div>
 
-    <button class="btn primary wide" id="btnExport" style="margin-top:18px">صدّر القوائم</button>
-    <p class="note">بينزل: قائمة الاعتماد، قائمة التعديلات (الرفض مع السبب)، الروابط المكسورة، ونسخة كاملة فيها كل شي.</p>
+    <button class="btn primary wide" id="btnExport" style="margin-top:18px">صدّر القوائم (ملف مضغوط)</button>
+    <p class="note">بينزل ملف .zip واحد فيه: قائمة الاعتماد، قائمة التعديلات مع سببك، الروابط المكسورة، جدول الأحكام، ونسخة كاملة فيها كل شي.</p>
+    <button class="btn ghost wide" id="btnClear" style="margin-top:14px;color:#ffb3b8;border-color:rgba(217,59,69,.3)">مسح كل الأحكام والبدء من جديد</button>
   </div>
 </div>
 
@@ -340,6 +342,6 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=9"></script>
+<script src="./app.js?v=11"></script>
 </body>
 </html>
