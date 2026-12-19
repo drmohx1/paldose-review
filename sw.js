@@ -1,7 +1,7 @@
 /* PALDOSE review PWA — service worker */
-const SHELL = 'pdr-shell-v5';
+const SHELL = 'pdr-shell-v6';
 const IMGS  = 'pdr-imgs-v1';
-const ASSETS = ['./', './index.html', './app.js?v=12', './manifest.webmanifest',
+const ASSETS = ['./', './index.html', './app.js?v=13', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
       if (hit) return hit;
       try {
         const res = await fetch(req);
-        if (res && (res.ok || res.type === 'opaque')) { c.put(req, res.clone()); trimCache(IMGS, 400); }
+        if (res && (res.ok || res.type === 'opaque')) { c.put(req, res.clone()); trimCache(IMGS, 900); }
         return res;
       } catch (err) { return hit || Response.error(); }
     })());
