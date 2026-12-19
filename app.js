@@ -542,12 +542,13 @@ function paint(){
 
   const badges = el('div', 'badges');
   stateBadges(it).forEach(([cls, txt]) => badges.appendChild(el('span', 'badge ' + cls, escapeHtml(txt))));
+  if (badges.children.length) name.appendChild(badges);
 
   const tOk = el('div', 'tint ok', '<span>اعتماد</span>');
   const tNo = el('div', 'tint no', '<span>رفض</span>');
 
   UI.cur = it.code;
-  card.append(photo, name, foot, badges, tOk, tNo);
+  card.append(name, photo, foot, tOk, tNo);
   deck.appendChild(card);
   bindSwipe(card, it);
 
