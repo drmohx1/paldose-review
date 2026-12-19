@@ -42,6 +42,46 @@ function loadAll(){
   DATA = jread(LS.data, null);
   if (DATA && DATA.items) DATA.items = DATA.items.map(normItem).filter(Boolean);
 }
+/* ---------- second copy of the decisions, outside localStorage ---------- */
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('pdr-store', 1);
+    r.onupgradeneeded = () => { try { r.result.createObjectStore('kv'); } catch(e){} };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbSet(k, v){
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const t = db.transaction('kv', 'readwrite');
+      t.objectStore('kv').put(v, k);
+      t.oncomplete = res; t.onerror = rej;
+    });
+  } catch(e){}
+}
+async function idbGet(k){
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const t = db.transaction('kv', 'readonly');
+      const q = t.objectStore('kv').get(k);
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  } catch(e){ return null; }
+}
+async function recoverDecisions(){
+  const mirror = await idbGet('dec');
+  if (!mirror || typeof mirror !== 'object') return 0;
+  const m = Object.keys(mirror).length, l = Object.keys(DEC).length;
+  if (m <= l) return 0;
+  DEC = mirror; DEC_LOCKED = false; DEC_READ_FAILED = false;
+  STORED_DEC_COUNT = m;
+  jwrite(LS.dec, DEC);
+  return m;
+}
+
 function saveDec(force){
   const n = Object.keys(DEC).length;
   if (DEC_LOCKED && !force){ toast('ما قدرنا نقرا الأحكام المحفوظة — ما رح نكتب فوقها'); return false; }
@@ -50,7 +90,7 @@ function saveDec(force){
     return false;
   }
   const ok = jwrite(LS.dec, DEC);
-  if (ok){ STORED_DEC_COUNT = n; ALLOW_EMPTY = false; }
+  if (ok){ STORED_DEC_COUNT = n; ALLOW_EMPTY = false; idbSet('dec', DEC); }
   return ok;
 }
 function saveUI(){ jwrite(LS.ui, UI); }
@@ -747,6 +787,14 @@ function boot(){
     if (saved){ const p = ORDER.findIndex(i => DATA.items[i].code === UI.cur); if (p >= 0) POS = p; }
     paint();
     if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
+    recoverDecisions().then(n => {
+      if (n){
+        rebuildOrder(false);
+        const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
+        saveUI(); paint();
+        toast('رجّعنا ' + n + ' حكم من النسخة الاحتياطية');
+      }
+    });
   } else {
     paint();
     const n = Object.keys(DEC).length;
