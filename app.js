@@ -16,14 +16,43 @@ let POS = 0;
 function jread(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function jwrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ console.warn('ls full', k, e); return false; } }
 
+let STORED_DEC_COUNT = 0;      // how many decisions were on disk when the app started
+let DEC_READ_FAILED = false;   // the stored blob exists but would not parse
+let DEC_LOCKED = false;        // never overwrite a blob we could not read
+let ALLOW_EMPTY = false;       // only an explicit "clear everything" may write an empty map
+
 function loadAll(){
-  DEC  = jread(LS.dec, {}) || {};
+  // decisions: never let a bad read or an empty state destroy what is on the device
+  const rawDec = localStorage.getItem(LS.dec);
+  DEC = {};
+  STORED_DEC_COUNT = 0; DEC_READ_FAILED = false; DEC_LOCKED = false;
+  if (rawDec){
+    try {
+      const parsed = JSON.parse(rawDec);
+      if (parsed && typeof parsed === 'object'){ DEC = parsed; STORED_DEC_COUNT = Object.keys(parsed).length; }
+      else { throw new Error('not an object'); }
+    } catch(e){
+      DEC_READ_FAILED = true; DEC_LOCKED = true; STORED_DEC_COUNT = -1;
+      try { localStorage.setItem(LS.dec + '.bak.' + Date.now(), rawDec); } catch(_){}
+      console.warn('decisions blob unreadable; kept as-is and backed up');
+    }
+  }
   LINKS= jread(LS.links, {}) || {};
   UI   = Object.assign({ filter:'photos', cur:null, undo:[] }, jread(LS.ui, {}) || {});
   DATA = jread(LS.data, null);
   if (DATA && DATA.items) DATA.items = DATA.items.map(normItem).filter(Boolean);
 }
-function saveDec(){ jwrite(LS.dec, DEC); }
+function saveDec(force){
+  const n = Object.keys(DEC).length;
+  if (DEC_LOCKED && !force){ toast('ما قدرنا نقرا الأحكام المحفوظة — ما رح نكتب فوقها'); return false; }
+  if (!force && !ALLOW_EMPTY && n === 0 && STORED_DEC_COUNT > 0){
+    toast('في ' + STORED_DEC_COUNT + ' حكم محفوظ — ما انمسحوا');
+    return false;
+  }
+  const ok = jwrite(LS.dec, DEC);
+  if (ok){ STORED_DEC_COUNT = n; ALLOW_EMPTY = false; }
+  return ok;
+}
 function saveUI(){ jwrite(LS.ui, UI); }
 function saveLinks(){ jwrite(LS.links, LINKS); }
 function saveData(){
@@ -372,7 +401,11 @@ function toast(msg){
 /* ---------- painting ---------- */
 function paintSource(){
   const line = $('#srcLine');
-  if (!DATA){ line.textContent = 'ما في ملف مستورد بعد'; return; }
+  if (!DATA){
+    const n = Object.keys(DEC).length;
+    line.textContent = n ? ('ما في ملف محمّل — و' + n + ' حكم محفوظ على جهازك') : 'ما في ملف مستورد بعد';
+    return;
+  }
   const n = filterCount().toLocaleString('en-US');
   const when = new Date(DATA.imported_at);
   const f = DATA.file || (DATA.source === 'default' ? 'النسخة المحفوظة' : 'ملف');
@@ -697,7 +730,7 @@ let lastZip = null;
 
 function clearDecisions(){
   const n = Object.keys(DEC).length;
-  DEC = {}; UI.undo = []; saveDec(); saveUI();
+  DEC = {}; UI.undo = []; ALLOW_EMPTY = true; saveDec(true); saveUI();
   rebuildOrder(false);
   const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
   saveUI(); paint(); paintMenu();
@@ -716,6 +749,8 @@ function boot(){
     if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
   } else {
     paint();
+    const n = Object.keys(DEC).length;
+    if (n) toast('في ' + n + ' حكم محفوظ على جهازك — استورد الملف ليظهروا');
   }
 
   $('#btnApprove').onclick = approve;
