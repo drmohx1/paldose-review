@@ -743,7 +743,7 @@ function boot(){
   if (DATA && DATA.items && DATA.items.length){
     $('#onb').classList.add('hide');
     rebuildOrder(true);
-    const saved = UI.cur && itemByCode(UI.cur);
+    const saved = UI.cur && !DEC[UI.cur] && itemByCode(UI.cur);
     if (saved){ const p = ORDER.findIndex(i => DATA.items[i].code === UI.cur); if (p >= 0) POS = p; }
     paint();
     if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
