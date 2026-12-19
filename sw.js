@@ -1,7 +1,7 @@
 /* PALDOSE review PWA — service worker */
 const SHELL = 'pdr-shell-v6';
 const IMGS  = 'pdr-imgs-v1';
-const ASSETS = ['./', './index.html', './app.js?v=20', './manifest.webmanifest',
+const ASSETS = ['./', './index.html', './app.js?v=21', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

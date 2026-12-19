@@ -789,8 +789,9 @@ function clearDecisions(){
 }
 
 /* ---------- wiring ---------- */
-function boot(){
+async function boot(){
   loadAll();
+  const recovered = await recoverDecisions();   // runs even when localStorage came back empty
   if (DATA && DATA.items && DATA.items.length){
     $('#onb').classList.add('hide');
     rebuildOrder(true);
@@ -799,18 +800,16 @@ function boot(){
     paint();
     if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
     if (DATA) idbGet('data').then(d => { if (!d) idbSet('data', DATA); });
-    recoverDecisions().then(n => {
-      if (n){
-        rebuildOrder(false);
-        const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
-        saveUI(); paint();
-        toast(n > 0 ? ('رجّعنا ' + n + ' حكم من النسخة الاحتياطية') : 'رجّعنا الملف والأحكام من النسخة الاحتياطية');
-      }
-    });
   } else {
     paint();
     const n = Object.keys(DEC).length;
     if (n) toast('في ' + n + ' حكم محفوظ على جهازك — استورد الملف ليظهروا');
+  }
+  if (recovered){
+    rebuildOrder(false);
+    const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
+    saveUI(); paint();
+    toast(recovered > 0 ? ('رجّعنا ' + recovered + ' حكم من النسخة الاحتياطية') : 'رجّعنا الملف والأحكام من النسخة الاحتياطية');
   }
 
   $('#btnApprove').onclick = approve;
