@@ -798,6 +798,7 @@ function boot(){
     if (saved){ const p = ORDER.findIndex(i => DATA.items[i].code === UI.cur); if (p >= 0) POS = p; }
     paint();
     if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
+    if (DATA) idbGet('data').then(d => { if (!d) idbSet('data', DATA); });
     recoverDecisions().then(n => {
       if (n){
         rebuildOrder(false);
