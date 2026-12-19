@@ -72,6 +72,16 @@ async function idbGet(k){
   } catch(e){ return null; }
 }
 async function recoverDecisions(){
+  let restored = 0;
+  if (!DATA){
+    const d = await idbGet('data');
+    if (d && Array.isArray(d.items) && d.items.length){
+      DATA = { imported_at: d.imported_at, source: d.source, generated: d.generated, file: d.file,
+               items: d.items.map(normItem).filter(Boolean) };
+      jwrite(LS.data, DATA);
+      restored = -1;
+    }
+  }
   const mirror = await idbGet('dec');
   if (!mirror || typeof mirror !== 'object') return 0;
   const m = Object.keys(mirror).length, l = Object.keys(DEC).length;
@@ -98,6 +108,7 @@ function saveLinks(){ jwrite(LS.links, LINKS); }
 function saveData(){
   const ok = jwrite(LS.data, DATA);
   if (!ok) toast('مساحة التخزين مليانة — الملف كبير كتير للحفظ');
+  if (ok) idbSet('data', DATA);
   return ok;
 }
 
@@ -792,7 +803,7 @@ function boot(){
         rebuildOrder(false);
         const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
         saveUI(); paint();
-        toast('رجّعنا ' + n + ' حكم من النسخة الاحتياطية');
+        toast(n > 0 ? ('رجّعنا ' + n + ' حكم من النسخة الاحتياطية') : 'رجّعنا الملف والأحكام من النسخة الاحتياطية');
       }
     });
   } else {
