@@ -213,11 +213,12 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 .btn.armed{background:linear-gradient(180deg,#d93b45,#a3262f);color:#fff;border-color:transparent;font-weight:800}
 
 .zoom{position:fixed;inset:0;z-index:95;background:#000;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
-.zoom.open{display:block}
+.zoom.open{display:block;padding:calc(var(--sat) + 56px) 0 calc(var(--sab) + 36px)}
 .zoom img{display:block;margin:auto;max-width:100%;max-height:100%;object-fit:contain}
 .zoom.zoomed img{max-width:none;max-height:none;width:auto}
 .zoom .close{z-index:3;position:fixed;top:calc(var(--sat) + 10px);left:14px;width:44px;height:44px;border-radius:50%;
-  background:rgba(255,255,255,.14);color:#fff;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(6px)}
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:20px;
+  display:grid;place-items:center;backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .zoom .hintz{z-index:3;position:fixed;bottom:calc(var(--sab) + 14px);left:0;right:0;text-align:center;color:#9dbcab;font-size:12px}
 
 </style>
@@ -356,6 +357,6 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=14"></script>
+<script src="./app.js?v=15"></script>
 </body>
 </html>
