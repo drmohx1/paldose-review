@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<title>PALDOSE · مراجعة صور الأدوية</title>
-<meta name="description" content="مراجعة صور علب الأدوية: سواب يمين اعتماد، سواب يسار رفض مع السبب، وتصدير قوائم الاعتماد والتعديلات.">
+<title>PALDOSE · مراجعة الصور المولّدة</title>
+<meta name="description" content="مراجعة الصور المولّدة: سواب يمين اعتماد، سواب يسار رفض مع السبب، وتصدير قوائم الاعتماد والتعديلات. تفتح على المولّدة افتراضياً وتزيد لحالها كل ليلة.">
 <meta name="theme-color" content="#04140d">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -70,6 +70,9 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 2px 10px;display:flex;direction:ltr}
 .bar .a{background:linear-gradient(90deg,#1f7a4d,#3ddc97);transition:width .3s}
 .bar .r{background:linear-gradient(90deg,#8f1f27,#d93b45);transition:width .3s}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 2px 10px;font-size:11.5px;color:var(--tx2)}
+.prog b{font-size:12px;color:var(--tx);font-variant-numeric:tabular-nums;font-weight:800;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.prog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- stage / card ---------- */
 .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
@@ -244,6 +247,7 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
     <div class="stat rest"><b id="nRest">0</b><i>باقي</i></div>
   </section>
   <div class="bar"><i class="a" id="barA"></i><i class="r" id="barR"></i></div>
+  <div class="prog" id="prog"><span id="progLabel">—</span><b id="progCount">0 / 0</b></div>
 
   <div class="stage">
     <div class="deck" id="deck"></div>
@@ -297,8 +301,13 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 
     <div style="margin:14px 2px 8px;font-size:12px;color:var(--tx2);font-weight:700">شو تعرض</div>
     <div class="seg" id="segFilter">
-      <button data-f="photos" class="on">الصور الحقيقية</button>
-      <button data-f="all">كل اللي إله صورة</button>
+      <button data-f="generated" class="on">المولّدة</button>
+      <button data-f="photos">الصور الحقيقية</button>
+      <button data-f="all">الكل</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="grow"><b>حدّث من السيرفر</b><small id="refreshInfo">يجيب آخر paldose.json (المولّدة بتزيد كل ليلة)</small></div>
+      <button class="btn sm primary" id="btnRefresh">حدّث</button>
     </div>
     <div class="note" id="filterNote"></div>
 
@@ -314,7 +323,7 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
       <div class="pbar"><i id="checkBar"></i></div>
       <button class="btn sm" id="btnCheck">افحص</button>
     </div>
-    <div class="note" id="checkNote">بيفحص كل رابط صورة بالملف وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.</div>
+    <div class="note" id="checkNote">بيفحص روابط الصور بالفلتر اللي فاتحه بس وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.</div>
 
     <button class="btn primary wide" id="btnExport" style="margin-top:18px">صدّر القوائم (ملف مضغوط)</button>
     <p class="note">بينزل ملف .zip واحد فيه: قائمة الاعتماد، قائمة التعديلات مع سببك، الروابط المكسورة، جدول الأحكام، ونسخة كاملة فيها كل شي.</p>
@@ -339,18 +348,18 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 <div class="onb" id="onb">
   <div class="brand">
     <img src="./icons/icon-192.png" alt="PALDOSE">
-    <div><b>PALDOSE</b><span>مراجعة صور علب الأدوية</span></div>
+    <div><b>PALDOSE</b><span>مراجعة الصور المولّدة</span></div>
   </div>
-  <h2>بلّش باستيراد ملف الصور</h2>
-  <p>التطبيق بيقرأ <b style="color:#eaf6ef">paldose.json</b> من جهازك وبيشتغل عليه: صورة الدوا واسمه، سواب يمين اعتماد، سواب يسار رفض مع السبب. كل حكم بينحفظ على جهازك، وبتصدّر القوائم بملفات.</p>
+  <h2>مراجعة الصور المولّدة</h2>
+  <p>التطبيق بيجيب <b style="color:#eaf6ef">paldose.json</b> من السيرفر لحاله وبيعرض كل كود <b style="color:#eaf6ef">مولّد</b>: صورة الدوا واسمه، سواب يمين اعتماد، سواب يسار رفض مع السبب. كل حكم بينحفظ على جهازك، وبتصدّر القوائم بملفات.</p>
   <ol>
-    <li>نزّل <b>paldose.json</b> على موبايلك (من مستودع الصور).</li>
-    <li>استورده من هون، وشوف فحص الروابط وهو ماشي.</li>
-    <li>بلّش سواب — وبتقدر توقف وترجع أي وقت.</li>
+    <li>افتح التطبيق — بينزل الملف ويبلّش على المولّدة.</li>
+    <li>سواب يمين اعتماد، سواب يسار رفض مع السبب.</li>
+    <li>كل ليلة بتزيد الصور المولّدة، وبتلاقيها هون لحالها.</li>
   </ol>
-  <button class="btn primary wide big" id="onbImport">استورد paldose.json</button>
-  <button class="btn ghost wide big" id="onbDefault">ابدأ بالنسخة المحفوظة (٨٤٧ صورة حقيقية)</button>
-  <div class="tiny">النسخة المحفوظة للطوارئ بس. الملف اللي بتستورده هو المصدر.</div>
+  <button class="btn primary wide big" id="onbDefault">حمّل المولّدة من السيرفر</button>
+  <button class="btn ghost wide big" id="onbImport">أو استورد ملف من موبايلك</button>
+  <div class="tiny">كل شي محفوظ على جهازك — بتقدر تسكّر وترجع تكمل من نفس المكان.</div>
 </div>
 
 <div class="zoom" id="zoom">
@@ -360,6 +369,6 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=23"></script>
+<script src="./app.js?v=24"></script>
 </body>
 </html>

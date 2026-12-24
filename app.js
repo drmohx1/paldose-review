@@ -1,14 +1,17 @@
 /* ===== PALDOSE image review — data layer ===== */
 'use strict';
 const LS = { data:'pdr.data.v1', dec:'pdr.dec.v1', links:'pdr.links.v1', ui:'pdr.ui.v1' };
-const PACKAGE_JSON = 'https://drmohx1.github.io/paldose-packs/paldose.json';
+const PACKAGE_JSON = (() => {
+  try { const q = new URLSearchParams(location.search).get('data'); if (q) return q; } catch(e){}
+  return 'https://drmohx1.github.io/paldose-packs/paldose.json';
+})();
 const FALLBACK_JSON = './fallback.json';
 const APP_VERSION = '1.0.0';
 
 let DATA = null;   // { imported_at, source, generated, items:[...] }
 let DEC  = {};     // code -> { s:'a'|'r', r:string, t:epochms }
 let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
-let UI = { filter:'photos', cur:null, undo:[] };
+let UI = { filter:'generated', cur:null, undo:[] };
 let ORDER = [];    // indexes into DATA.items for the active filter
 let POS = 0;
 
@@ -38,7 +41,7 @@ function loadAll(){
     }
   }
   LINKS= jread(LS.links, {}) || {};
-  UI   = Object.assign({ filter:'photos', cur:null, undo:[] }, jread(LS.ui, {}) || {});
+  UI   = Object.assign({ filter:'generated', cur:null, undo:[] }, jread(LS.ui, {}) || {});
   DATA = jread(LS.data, null);
   if (DATA && DATA.items) DATA.items = DATA.items.map(normItem).filter(Boolean);
 }
@@ -106,9 +109,13 @@ function saveDec(force){
 function saveUI(){ jwrite(LS.ui, UI); }
 function saveLinks(){ jwrite(LS.links, LINKS); }
 function saveData(){
-  const ok = jwrite(LS.data, DATA);
+  // keep the local copy slim: the long registry reason strings are not needed on the device
+  const slim = DATA ? { imported_at: DATA.imported_at, source: DATA.source, generated: DATA.generated, file: DATA.file,
+    items: DATA.items.map(it => ({ code:it.code, name:it.name, company:it.company, market:it.market,
+      state:it.state, img:it.img, gen:it.gen, kind:it.kind })) } : DATA;
+  const ok = jwrite(LS.data, slim);
   if (!ok) toast('مساحة التخزين مليانة — الملف كبير كتير للحفظ');
-  if (ok) idbSet('data', DATA);
+  if (ok) idbSet('data', slim);
   return ok;
 }
 
@@ -140,7 +147,9 @@ function rebuildOrder(keepPos){
   if (DATA && DATA.items){
     for (let i=0;i<DATA.items.length;i++){
       const it = DATA.items[i];
-      if (UI.filter === 'photos' ? it.state === 'photograph' : true) ORDER.push(i);
+      if (UI.filter === 'photos'){ if (it.state === 'photograph') ORDER.push(i); }
+      else if (UI.filter === 'generated'){ if (it.state === 'generated') ORDER.push(i); }
+      else ORDER.push(i);
     }
   }
   if (!ORDER.length){ POS = 0; return; }
@@ -168,7 +177,13 @@ function nextUndecided(from){
 }
 function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
-function filterLabel(){ return UI.filter === 'photos' ? 'الصور الحقيقية' : 'كل اللي إله صورة'; }
+function countNoun(){
+  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
+}
+function filterLabel(){
+  return UI.filter === 'photos' ? 'الصور الحقيقية'
+       : UI.filter === 'generated' ? 'الصور المولّدة' : 'كل اللي إله صورة';
+}
 function filterCount(){ return ORDER.length; }
 
 /* ---------- decisions ---------- */
@@ -203,12 +218,16 @@ function undoLast(){
 function counts(){
   const items = DATA ? DATA.items : [];
   const present = new Set(items.map(i => i.code));
+  // the counters follow the active filter, so "how many of these did I review" is always the visible set
+  const inFilter = new Set(ORDER.map(i => items[i].code));
   let ok=0, no=0;
-  for (const code in DEC){ if (present.has(code)) (DEC[code].s === 'a' ? ok++ : no++); }
+  for (const code of inFilter){ const d = DEC[code]; if (d) (d.s === 'a' ? ok++ : no++); }
   let broken = 0;
   for (const it of items) if (LINKS[it.img] && !LINKS[it.img].ok) broken++;
-  const total = items.length;
-  return { ok, no, rest: Math.max(0, total - ok - no), total, filterTotal: ORDER.length, broken };
+  const total = inFilter.size;
+  let allOk=0, allNo=0;
+  for (const code in DEC){ if (present.has(code)) (DEC[code].s === 'a' ? allOk++ : allNo++); }
+  return { ok, no, rest: Math.max(0, total - ok - no), total, filterTotal: ORDER.length, broken, allOk, allNo };
 }
 function allCounts(){
   let ok=0,no=0;
@@ -247,7 +266,9 @@ async function checkOne(url){
 
 async function runLinkCheck(force){
   if (CHK.running || !DATA) return;
-  const urls = allImageUrls().filter(u => force || !LINKS[u]);
+  // only the cards in the current filter: 695 instead of the whole manifest
+  const scope = new Set(ORDER.map(i => DATA.items[i].img).filter(Boolean));
+  const urls = [...scope].filter(u => force || !LINKS[u]);
   CHK = { running:true, total:urls.length, done:0, broken:0, started:Date.now() };
   if (!urls.length){ CHK.running=false; onCheckProgress(); toast('كل الروابط مفحوصة'); return; }
   paintCheck();
@@ -435,7 +456,7 @@ const el = (t, c, h) => { const n = document.createElement(t); if (c) n.classNam
 
 const STATE_LABEL = {
   photograph:'صورة حقيقية', official_artwork:'رسم رسمي', wrong_product:'منتج غلط',
-  held:'موقوف', unjudged:'ما انفحص', zero:'بلا صورة'
+  held:'موقوف', unjudged:'ما انفحص', zero:'بلا صورة', generated:'صورة مولّدة'
 };
 const CHIPS = ['صورة منتج تاني','اللوجو/الستيكر مغطي العلبة','الصورة مو واضحة','بدها تدوير','بدها قص','دقة واطية','فيها علامة مائية'];
 
@@ -454,13 +475,13 @@ function paintSource(){
   const line = $('#srcLine');
   if (!DATA){
     const n = Object.keys(DEC).length;
-    line.textContent = n ? ('ما في ملف محمّل — و' + n + ' حكم محفوظ على جهازك') : 'ما في ملف مستورد بعد';
+    line.textContent = n ? ('ما في ملف محمّل — و' + n + ' حكم محفوظ على جهازك') : 'عم نجيب الملف…';
     return;
   }
   const n = filterCount().toLocaleString('en-US');
   const when = new Date(DATA.imported_at);
   const f = DATA.file || (DATA.source === 'default' ? 'النسخة المحفوظة' : 'ملف');
-  line.textContent = f + ' · ' + n + ' ' + (UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة') +
+  line.textContent = f + ' · ' + n + ' ' + countNoun() +
     ' · ' + when.toLocaleDateString('ar-EG', { day:'numeric', month:'short' });
 }
 
@@ -475,14 +496,23 @@ function paintStats(){
   const it0 = currentItem();
   const decidedNow = it0 && DEC[it0.code];
   $('#btnUndo').disabled = !(decidedNow || UI.undo.length);
+  const doneN = c.ok + c.no, allN = c.total;
+  const pl = $('#progLabel'), pc = $('#progCount');
+  if (pl) pl.textContent = 'راجعت ' + doneN.toLocaleString('en-US') + ' من ' + allN.toLocaleString('en-US') + ' ' + countNoun();
+  if (pc) { pc.setAttribute('dir','ltr'); pc.textContent = doneN.toLocaleString('en-US') + ' / ' + allN.toLocaleString('en-US'); }
   $('#hint').textContent = decidedNow
     ? (it0.code + ' محكوم سابقاً: ' + (decidedNow.s === 'a' ? 'معتمد' : 'مرفوض') + ' · اضغط تراجع لتغييره')
     : (c.filterTotal
-        ? (UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
+        ? (UI.filter === 'generated' ? 'مولّدة · سواب يمين = اعتماد · سواب يسار = رفض'
+           : UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
         : 'ما في صور بهالفلتر');
 }
 
-function thumbOf(it){ return './thumbs/' + it.code + '.jpg'; }
+function thumbOf(it){
+  // generated renders keep their 300px thumb in the thumbs repo; older photos ship a local ./thumbs copy
+  if (it.state === 'generated') return 'https://drmohx1.github.io/paldose-thumbs/' + it.code + '.jpg';
+  return './thumbs/' + it.code + '.jpg';
+}
 const preloaded = new Set();
 function preloadThumb(it){
   if (!it) return;
@@ -538,7 +568,7 @@ function paint(){
 
   const foot = el('div', 'foot');
   foot.appendChild(el('div', 'code', it.code));
-  foot.appendChild(el('div', 'meta', escapeHtml(it.kind || it.market || '')));
+  foot.appendChild(el('div', 'meta', escapeHtml(it.state === 'generated' ? 'صورة مولّدة · ليست صورة حقيقية' : (it.kind || it.market || ''))));
 
   const badges = el('div', 'badges');
   stateBadges(it).forEach(([cls, txt]) => badges.appendChild(el('span', 'badge ' + cls, escapeHtml(txt))));
@@ -675,7 +705,7 @@ function paintCheck(){
   $('#btnCheck').disabled = CHK.running;
   $('#checkNote').textContent = s.broken
     ? (s.broken.toLocaleString('en-US') + ' رابط مكسور — بتشوفهن معلّمين على الكرت، وبينزلوا بقائمة لحالها بالتصدير.')
-    : 'بيفحص كل رابط صورة بالملف وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.';
+    : 'بيفحص روابط الصور بالفلتر اللي فاتحه بس وبيعلّم المكسور. بتقدر تراجع بنفس الوقت.';
 }
 let checkPaintT = null;
 function onCheckProgress(){
@@ -699,9 +729,42 @@ function importFile(file){
     closeSheet('menu');
     POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length; saveUI(); paint();
     toast('تم الاستيراد: ' + items.length.toLocaleString('en-US') + ' صورة');
-    runLinkCheck(false);
   };
   fr.readAsText(file);
+}
+
+async function refreshFromServer(silent){
+  try{
+    const r = await fetch(PACKAGE_JSON + '?t=' + Date.now(), { cache:'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const raw = await r.json();
+    const list = Array.isArray(raw) ? raw : (raw.items || []);
+    const items = list.map(normItem).filter(Boolean);
+    if (!items.length) throw new Error('empty');
+    const nextGen = items.filter(i => i.state === 'generated').length;
+    const prevGen = DATA ? DATA.items.filter(i => i.state === 'generated').length : -1;
+    const sameStamp = DATA && DATA.generated && DATA.generated === (raw.generated || '');
+    if (DATA && prevGen === nextGen && sameStamp){
+      if (!silent) toast('ما في جديد — ' + nextGen.toLocaleString('en-US') + ' صورة مولّدة');
+      return false;
+    }
+    const keepCode = currentItem() ? currentItem().code : null;
+    applyDataset(items, { source:'live', file:'paldose.json (من السيرفر)', generated: raw.generated || '' });
+    $('#onb').classList.add('hide');
+    const at = keepCode ? ORDER.findIndex(i => DATA.items[i].code === keepCode) : -1;
+    const p = (at >= 0 && !DEC[keepCode]) ? at : firstUndecided(0);
+    POS = p >= 0 ? p : ORDER.length;
+    saveUI(); paint(); paintMenu();
+    if (!silent){
+      toast(DATA.items.filter(i => i.state === 'generated').length.toLocaleString('en-US') + ' صورة مولّدة — محدّثة');
+    } else if (prevGen >= 0 && nextGen > prevGen){
+      toast('وصلوا ' + (nextGen - prevGen).toLocaleString('en-US') + ' صورة مولّدة جديدة');
+    }
+    return true;
+  }catch(e){
+    if (!silent) toast('ما قدرنا نجيب الملف — عم نشتغل على المحفوظ');
+    return false;
+  }
 }
 
 async function loadDefault(){
@@ -719,7 +782,6 @@ async function loadDefault(){
         file: live ? 'paldose.json (من السيرفر)' : 'النسخة المحفوظة', generated: raw.generated || '' });
       $('#onb').classList.add('hide');
       POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length; saveUI(); paint();
-      runLinkCheck(false);
       return true;
     }catch(e){ /* next */ }
   }
@@ -799,13 +861,17 @@ async function boot(){
     const saved = UI.cur && !DEC[UI.cur] && itemByCode(UI.cur);
     if (saved){ const p = ORDER.findIndex(i => DATA.items[i].code === UI.cur); if (p >= 0) POS = p; }
     paint();
-    if (!checkStats().done) setTimeout(() => runLinkCheck(false), 800);
     if (DATA) idbGet('data').then(d => { if (!d) idbSet('data', DATA); });
   } else {
-    paint();
-    const n = Object.keys(DEC).length;
-    if (n) toast('في ' + n + ' حكم محفوظ على جهازك — استورد الملف ليظهروا');
+    // first open: pull the manifest by itself so the app lands on the generated set
+    const ok = await loadDefault();
+    if (!ok){
+      paint();
+      const n = Object.keys(DEC).length;
+      if (n) toast('في ' + n + ' حكم محفوظ على جهازك');
+    }
   }
+  setTimeout(() => refreshFromServer(true), 1200);
   if (recovered){
     rebuildOrder(false);
     const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
@@ -845,6 +911,7 @@ async function boot(){
     UI.filter = b.dataset.f; saveUI(); rebuildOrder(false); paint(); paintMenu();
   });
   $('#btnJump').onclick = jump;
+  $('#btnRefresh').onclick = () => { closeSheet('menu'); refreshFromServer(false); };
   $('#jumpCode').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
   $('#btnCheck').onclick = () => runLinkCheck(true);
   $('#btnExport').onclick = () => { closeSheet('menu'); setTimeout(doExport, 120); };
@@ -878,9 +945,15 @@ async function boot(){
 
 function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
-  $('#filterNote').textContent = UI.filter === 'photos'
+  $('#filterNote').textContent = UI.filter === 'generated'
+    ? 'الصور المولّدة بس — اللي انرصفت وبتزيد كل ليلة (' + filterCount().toLocaleString('en-US') + ').'
+    : UI.filter === 'photos'
     ? 'الصور الحقيقية بس — اللي بدها عينك (' + filterCount().toLocaleString('en-US') + ').'
     : 'كل كود إله صورة، بما فيها الرسوم والصور المولّدة (' + filterCount().toLocaleString('en-US') + ').';
+  const ri = $('#refreshInfo');
+  if (ri) ri.textContent = DATA
+    ? (DATA.file || 'النسخة المحفوظة') + ' · آخر تحديث ' + new Date(DATA.imported_at).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })
+    : 'يجيب آخر paldose.json';
   $('#importInfo').textContent = DATA ? (DATA.file || 'النسخة المحفوظة') + ' · مستورد ' +
     new Date(DATA.imported_at).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : 'paldose.json من موبايلك';
   paintCheck();

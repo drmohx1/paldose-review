@@ -1,7 +1,7 @@
 /* PALDOSE review PWA — service worker */
-const SHELL = 'pdr-shell-v8';
+const SHELL = 'pdr-shell-v9';
 const IMGS  = 'pdr-imgs-v1';
-const ASSETS = ['./', './index.html', './app.js?v=23', './manifest.webmanifest',
+const ASSETS = ['./', './index.html', './app.js?v=24', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -38,6 +38,18 @@ self.addEventListener('fetch', e => {
         if (res && (res.ok || res.type === 'opaque')) { c.put(req, res.clone()); trimCache(IMGS, 900); }
         return res;
       } catch (err) { return hit || Response.error(); }
+    })());
+    return;
+  }
+
+  // the manifest: network first, cache fallback, so a new night of images shows up
+  if (url.pathname.endsWith('/paldose.json')) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) { const c = await caches.open(IMGS); c.put(req, res.clone()); }
+        return res;
+      } catch (err) { return (await caches.match(req)) || Response.error(); }
     })());
     return;
   }
