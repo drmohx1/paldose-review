@@ -567,6 +567,7 @@ function drugOf(it){ return DRUGS[it.code] || null; }
 function paint(){
   paintStats(); paintSource(); paintCheck();
   const deck = $('#deck');
+  deck.style.transition = ''; deck.style.transform = ''; deck.style.opacity = '1';
   deck.innerHTML = '';
   const it = currentItem();
   if (!it){
