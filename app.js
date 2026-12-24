@@ -546,9 +546,15 @@ function contentBox(src){
         }
         let box = null;
         if (x1 > x0 && y1 > y0){
-          const bw = (x1 - x0 + 1) / w, bh = (y1 - y0 + 1) / h;
+          // pad the detected box by 2.5% per side so nothing at the edge can be
+          // clipped even if a very light pixel was missed by the threshold
+          const pad = 0.025;
+          const bw = Math.min(1, (x1 - x0 + 1) / w + 2 * pad), bh = Math.min(1, (y1 - y0 + 1) / h + 2 * pad);
           box = { s: Math.min(1 / bw, 1 / bh), cx: (x0 + x1 + 1) / 2 / w, cy: (y0 + y1 + 1) / 2 / h };
         }
+        // the scale maths assumes a square source drawn in a square frame; a
+        // non-square photo is already tightly cropped, so leave it on plain contain
+        if (Math.abs(w - h) > Math.max(w, h) * 0.01) box = null;
         boxCache.set(src, box);
         res(box);
       } catch (e) { boxCache.set(src, null); res(null); }
@@ -560,8 +566,11 @@ function contentBox(src){
 function fitShot(img, src){
   contentBox(src).then(box => {
     if (!box || !img.isConnected || img.getAttribute('src') !== src) return;
-    if (!(box.s > 1.04)) { img.style.transform = ''; return; }
-    const s = Math.min(box.s, 1.75);
+    // only fill when the gain is worth it and the zoom stays modest; otherwise
+    // plain contain. The scale is derived from the padded content box, so the
+    // whole image (logo, side text, caption plate) always stays inside the frame.
+    if (!(box.s > 1.04) || box.s > 1.5) { img.style.transform = ''; return; }
+    const s = box.s;
     img.style.transformOrigin = (box.cx * 100).toFixed(2) + '% ' + (box.cy * 100).toFixed(2) + '%';
     img.style.transform = 'scale(' + s.toFixed(3) + ')';
   });
@@ -705,7 +714,9 @@ function paint(){
   zb.onclick = e => { e.stopPropagation(); openZoom(it); };
   frame.appendChild(zb);
   shot.appendChild(frame);
-  shot.appendChild(el('div', 'cap', 'صورة توضيحية'));
+  // the caption under the frame is for real photographs only; a generated render
+  // already carries its own «صورة توضيحية من بالدوز» strip inside the image
+  if (it.state !== 'generated') shot.appendChild(el('div', 'cap', 'صورة توضيحية'));
   deck.appendChild(shot);
 
   bindSwipe(deck, it);
