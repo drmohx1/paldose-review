@@ -514,6 +514,58 @@ function thumbOf(it){
   if (it.state === 'generated') return 'https://drmohx1.github.io/paldose-thumbs/' + it.code + '.jpg';
   return './thumbs/' + it.code + '.jpg';
 }
+/* ---------- photo panel auto-fit ----------
+   The generated canvases carry a wide white margin around the pack, so a plain
+   contain render leaves a big empty box. Measure the pack's own bounding box in
+   the browser (same-origin canvas) and scale the image about that box's centre
+   so the pack fills the frame. Nothing is cropped: the scale never exceeds the
+   box, so the whole pack (and its caption plate) stays inside the frame. */
+const boxCache = new Map();
+function contentBox(src){
+  if (boxCache.has(src)) return Promise.resolve(boxCache.get(src));
+  return new Promise(res => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        const w = c.width = im.naturalWidth, h = c.height = im.naturalHeight;
+        const g = c.getContext('2d');
+        g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = 0, y1 = 0;
+        for (let y = 0; y < h; y++){
+          const row = y * w * 4;
+          for (let x = 0; x < w; x++){
+            const i = row + x * 4;
+            if (d[i] < 244 || d[i+1] < 244 || d[i+2] < 244){
+              if (x < x0) x0 = x; if (x > x1) x1 = x;
+              if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+          }
+        }
+        let box = null;
+        if (x1 > x0 && y1 > y0){
+          const bw = (x1 - x0 + 1) / w, bh = (y1 - y0 + 1) / h;
+          box = { s: Math.min(1 / bw, 1 / bh), cx: (x0 + x1 + 1) / 2 / w, cy: (y0 + y1 + 1) / 2 / h };
+        }
+        boxCache.set(src, box);
+        res(box);
+      } catch (e) { boxCache.set(src, null); res(null); }
+    };
+    im.onerror = () => { boxCache.set(src, null); res(null); };
+    im.src = src;
+  });
+}
+function fitShot(img, src){
+  contentBox(src).then(box => {
+    if (!box || !img.isConnected || img.getAttribute('src') !== src) return;
+    if (!(box.s > 1.04)) { img.style.transform = ''; return; }
+    const s = Math.min(box.s, 1.75);
+    img.style.transformOrigin = (box.cx * 100).toFixed(2) + '% ' + (box.cy * 100).toFixed(2) + '%';
+    img.style.transform = 'scale(' + s.toFixed(3) + ')';
+  });
+}
 const preloaded = new Set();
 function preloadThumb(it){
   if (!it) return;
@@ -644,7 +696,7 @@ function paint(){
     const ph = frame.querySelector('.ph'); if (ph) ph.textContent = 'الصورة ما فتحت'; };
   big.src = thumbOf(it);
   const full = new Image();
-  full.onload = () => { if (UI.cur === it.code) big.src = it.img; };
+  full.onload = () => { if (UI.cur === it.code) big.src = it.img; fitShot(big, it.img); };
   full.src = it.img;
   frame.appendChild(big);
   frame.appendChild(el('div', 'ph', 'عم تفتح…'));
