@@ -549,6 +549,16 @@ const FORM_ICON = {
   supp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 4 4 6 4 9a4 4 0 01-8 0c0-3 1-5 4-9z"/></svg>',
   other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>'
 };
+function formClass(form){
+  const f = (form || '').toLowerCase();
+  if (/suppos|ovul/.test(f)) return 'f-pink';
+  if (/drop|eye|ear|solution|syrup|suspension|elixir|spray|emulsion/.test(f)) return 'f-violet';
+  if (/capsule|caps/.test(f)) return 'f-indigo';
+  if (/tablet|film|coated/.test(f)) return 'f-blue';
+  if (/vial|ampoule|infusion/.test(f)) return 'f-rose';
+  if (/cream|ointment|gel|paste/.test(f)) return 'f-amber';
+  return '';
+}
 function formIcon(form){
   const f = (form || '').toLowerCase();
   if (/suppos|ovul/.test(f)) return FORM_ICON.supp;
@@ -606,7 +616,7 @@ function paint(){
   info.appendChild(prow);
 
   const acts = el('div', 'dc-actions');
-  const formChip = el('div', 'dc-form');
+  const formChip = el('div', 'dc-form ' + formClass(d && d.form));
   formChip.innerHTML = formIcon(d && d.form) + '<span>' + escapeHtml((d && d.form) ? d.form : '—') + '</span>';
   acts.appendChild(formChip);
   const bApp = el('button', 'dc-approve', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg> اعتماد');
@@ -626,17 +636,24 @@ function paint(){
   deck.appendChild(card);
 
   const shot = el('div', 'shot'); shot.id = 'shot';
+  const frame = el('div', 'frame'); frame.id = 'frame';
   const big = new Image();
   big.alt = it.name; big.decoding = 'async'; big.draggable = false;
-  big.onload = () => { big.classList.add('ready'); const ph = shot.querySelector('.ph'); if (ph) ph.remove(); };
+  big.onload = () => { big.classList.add('ready'); const ph = frame.querySelector('.ph'); if (ph) ph.remove(); };
   big.onerror = () => { if (!big.dataset.fb && it.img && it.img !== thumbOf(it)){ big.dataset.fb = '1'; big.src = it.img; return; }
-    const ph = shot.querySelector('.ph'); if (ph) ph.textContent = 'الصورة ما فتحت'; };
+    const ph = frame.querySelector('.ph'); if (ph) ph.textContent = 'الصورة ما فتحت'; };
   big.src = thumbOf(it);
   const full = new Image();
   full.onload = () => { if (UI.cur === it.code) big.src = it.img; };
   full.src = it.img;
-  shot.appendChild(big);
-  shot.appendChild(el('div', 'ph', 'عم تفتح…'));
+  frame.appendChild(big);
+  frame.appendChild(el('div', 'ph', 'عم تفتح…'));
+  const zb = el('button', 'zoomb', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6M11 8.5v5M8.5 11h5"/></svg>');
+  zb.setAttribute('aria-label','تكبير الصورة');
+  zb.onclick = e => { e.stopPropagation(); openZoom(it); };
+  frame.appendChild(zb);
+  shot.appendChild(frame);
+  shot.appendChild(el('div', 'cap', 'صورة توضيحية'));
   deck.appendChild(shot);
 
   bindSwipe(deck, it);
@@ -648,7 +665,7 @@ function wireCard(it){
   if (a) a.onclick = e => { e.stopPropagation(); approve(); };
   if (r) r.onclick = e => { e.stopPropagation(); openReason(it); };
   if (u) u.onclick = e => { e.stopPropagation(); undoClick(); };
-  const s = $('#shot'); if (s) s.onclick = () => openZoom(it);
+  const fr = $('#frame'); if (fr) fr.onclick = () => openZoom(it);
 }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 

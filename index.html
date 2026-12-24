@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>PALDOSE · مراجعة الصور المولّدة</title>
 <meta name="description" content="مراجعة الصور المولّدة: سواب يمين اعتماد، سواب يسار رفض مع السبب، وتصدير قوائم الاعتماد والتعديلات. تفتح على المولّدة افتراضياً وتزيد لحالها كل ليلة.">
-<meta name="theme-color" content="#04140d">
+<meta name="theme-color" content="#0f172a">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -20,9 +20,9 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#04140d; --bg2:#071e14; --surface:#0b2418; --surface2:#103020;
-  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
-  --tx:#eaf6ef; --tx2:#9dbcab; --tx3:#6d8a7c;
+  --bg:#0f172a; --bg2:#0b1220; --surface:#1e293b; --surface2:#243044;
+  --line:rgba(148,163,184,.18); --line2:rgba(148,163,184,.3);
+  --tx:#f1f5f9; --tx2:#94a3b8; --tx3:#64748b;
   --brand:#1f7a4d; --brand2:#2ea36a; --mint:#3ddc97;
   --ok:#2ea36a; --ok-soft:rgba(46,163,106,.16);
   --no:#d93b45; --no-soft:rgba(217,59,69,.16);
@@ -33,10 +33,7 @@
 }
 html,body{height:100%;overflow:hidden}
 body{
-  margin:0;background:
-    radial-gradient(120% 70% at 50% -10%,#0d3a26 0%,rgba(13,58,38,0) 60%),
-    radial-gradient(90% 50% at 50% 110%,#0a2c1d 0%,rgba(10,44,29,0) 65%),
-    var(--bg);
+  margin:0;background:var(--bg);
   color:var(--tx);
   font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
   font-size:16px;line-height:1.45;
@@ -62,7 +59,7 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 
 /* ---------- stats ---------- */
 .stats{direction:rtl;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.stat{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);
+.stat{background:#1e293b;border:1px solid #334155;
   border-radius:var(--r-sm);padding:7px 8px;text-align:center}
 .stat b{display:block;font-size:19px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 .stat i{display:block;font-style:normal;font-size:10.5px;color:var(--tx2);letter-spacing:.3px}
@@ -74,58 +71,70 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--tx)}
 .prog b{font-size:12px;color:var(--tx);font-variant-numeric:tabular-nums;font-weight:800;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .prog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- stage / drug card (mirrors the PALDOSE browse card) ---------- */
+/* ---------- stage: PALDOSE dark drug card + detail-style photo panel ---------- */
 .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .deck{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
 .card.drug-card{position:relative;display:grid;direction:ltr;flex:0 0 auto;
-  grid-template-columns:60px minmax(0,1fr) 92px;grid-template-rows:auto minmax(0,1fr);
+  grid-template-columns:60px minmax(0,1fr) 83px;grid-template-rows:auto minmax(0,1fr);
   grid-template-areas:"image top actions" "image info actions";
   column-gap:9px;row-gap:6px;align-items:stretch;padding:10px;border-radius:18px;
-  background:#fff;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(15,23,42,.06);
+  background:#1e293b;border:1px solid #334155;box-shadow:0 4px 14px rgba(15,23,42,.05);
   user-select:none;will-change:transform}
 .dc-image{grid-area:image;align-self:center;width:60px;height:60px;border-radius:12px;background:#f1f5f9;
   border:1px solid #e2e8f0;overflow:hidden;display:grid;place-items:center;position:relative}
-.dc-image img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s}
+.dc-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;opacity:0;transition:opacity .25s}
 .dc-image img.ready{opacity:1}
 .dc-top{grid-area:top;display:flex;align-items:center;gap:6px;min-width:0}
-.dc-company{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;color:#2563eb;
+.dc-company{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;color:#93c5fd;
   font:800 11px/1.2 Cairo,Arial,sans-serif;text-align:left}
 .dc-company svg{width:11px;height:11px;flex:none;opacity:.85}
 .dc-company span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-gen{flex:none;margin-inline-start:auto;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;
-  border:1px solid #fcd34d;font:800 9.5px/1.4 Cairo,sans-serif;white-space:nowrap}
+.dc-gen{flex:none;margin-inline-start:auto;padding:1px 7px;border-radius:999px;background:rgba(120,53,15,.35);
+  color:#fcd34d;border:1px solid #92400e;font:800 9.5px/1.5 Cairo,sans-serif;white-space:nowrap}
 .dc-info{grid-area:info;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
-.dc-name{margin:0;font:900 17px/1.2 Cairo,Arial,sans-serif;color:#0f172a;letter-spacing:-.01em;
+.dc-name{margin:0;font:900 17.16px/1.2 Cairo,Arial,sans-serif;color:#f1f5f9;letter-spacing:-.01em;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
 .dc-meta-row{display:flex;align-items:center;gap:6px;min-width:0}
 .dc-active{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  color:#64748b;font:600 12px/1.3 Cairo,Arial,sans-serif;direction:ltr;text-align:left}
-.dc-more{flex:none;padding:0 .4rem;border-radius:999px;background:#e2e8f0;border:1px solid #cbd5e1;
-  color:#475569;font:800 10px/1.55 Cairo,sans-serif;white-space:nowrap}
+  color:#94a3b8;font:700 11px/1.35 Arial,sans-serif;direction:ltr;text-align:left}
 .dc-price-row{display:flex;align-items:baseline;gap:8px;min-width:0}
-.dc-price{font:900 17px/1 Cairo,Arial,sans-serif;color:#059669;white-space:nowrap}
-.dc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#94a3b8;letter-spacing:.3px}
+.dc-price{font:900 21.6px/1 Arial,sans-serif;color:#059669;white-space:nowrap}
+.dc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#64748b;letter-spacing:.3px}
 .dc-actions{grid-area:actions;display:flex;flex-direction:column;gap:6px;align-items:stretch;justify-content:center}
 .dc-form{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:26px;padding:0 6px;
-  border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;
-  font:800 11px/1 Cairo,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+  border-radius:8px;border:1px solid rgba(100,116,139,.22);background:rgba(51,65,85,.5);color:#cbd5e1;
+  font:800 10.88px/1 Cairo,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
 .dc-form svg{width:12px;height:12px;flex:none}
-.dc-approve{min-height:34px;border-radius:11px;background:#059669;color:#fff;font:800 12.5px/1.2 Cairo,sans-serif;
-  display:flex;align-items:center;justify-content:center;gap:4px;transition:transform .12s}
+.dc-form.f-rose{background:rgba(136,19,55,.3);color:#fda4af}
+.dc-form.f-violet{background:rgba(76,29,149,.3);color:#c4b5fd}
+.dc-form.f-blue{background:rgba(30,58,138,.3);color:#93c5fd}
+.dc-form.f-indigo{background:rgba(49,46,129,.3);color:#a5b4fc}
+.dc-form.f-amber{background:rgba(120,53,15,.3);color:#fcd34d}
+.dc-form.f-pink{background:rgba(131,24,67,.3);color:#f9a8d4}
+.dc-approve{min-height:33px;border-radius:10px;background:#2563eb;color:#fff;border:1px solid #1e40af;
+  font:800 13.12px/1.2 Cairo,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 3px 10px rgba(37,99,235,.22);transition:transform .12s}
 .dc-approve:active{transform:scale(.96)}
 .dc-row{display:flex;gap:6px}
-.dc-reject{flex:1 1 0;min-height:30px;border-radius:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;
-  font:800 11.5px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center}
-.dc-undo{flex:1 1 0;min-height:30px;border-radius:10px;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;
-  font:800 11.5px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center}
+.dc-reject{flex:1 1 0;min-height:33px;border-radius:10px;background:rgba(127,29,29,.45);color:#fca5a5;
+  border:1px solid #f87171;font:800 11px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center}
+.dc-undo{flex:1 1 0;min-height:33px;border-radius:10px;background:rgba(51,65,85,.5);color:#cbd5e1;
+  border:1px solid #475569;font:800 11px/1 Cairo,sans-serif;display:flex;align-items:center;justify-content:center}
 .dc-reject:active,.dc-undo:active{transform:scale(.96)}
 .dc-reject[disabled],.dc-undo[disabled]{opacity:.4}
 
-.shot{position:relative;flex:1;min-height:0;border-radius:18px;background:#fff;border:1px solid #e2e8f0;
-  box-shadow:0 1px 3px rgba(15,23,42,.06);overflow:hidden;display:grid;place-items:center}
-.shot img{width:100%;height:100%;object-fit:contain;padding:10px;display:block;opacity:0;transition:opacity .25s;user-select:none}
+/* photo panel: the PALDOSE drug-details image block */
+.shot{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+.shot .frame{position:relative;flex:0 0 auto;aspect-ratio:1/1;width:100%;max-width:320px;margin:0 auto;
+  background:#fff;border:1px solid #334155;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.shot img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;
+  display:block;padding:8px;opacity:0;transition:opacity .25s;user-select:none}
 .shot img.ready{opacity:1}
-.shot .ph{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:12.5px}
+.shot .ph{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:12.5px;background:#fff}
+.shot .zoomb{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(100,116,139,.85);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:3}
+.shot .zoomb svg{width:17px;height:17px}
+.shot .cap{flex:none;text-align:center;color:#94a3b8;font-size:12px;line-height:1.5}
 
 .card .tint{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;display:grid;place-items:center;border-radius:18px}
 .card .tint.ok{background:rgba(5,150,105,.35)}
@@ -374,6 +383,6 @@ textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=26"></script>
+<script src="./app.js?v=27"></script>
 </body>
 </html>
