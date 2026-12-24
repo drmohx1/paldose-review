@@ -1,6 +1,6 @@
 /* ===== PALDOSE image review — data layer ===== */
 'use strict';
-const LS = { data:'pdr.data.v1', dec:'pdr.dec.v1', links:'pdr.links.v1', ui:'pdr.ui.v1' };
+const LS = { data:'pdr.data.v1', dec:'pdr.dec.v1', links:'pdr.links.v1', ui:'pdr.ui.v1', drugs:'pdr.drugs.v1' };
 const PACKAGE_JSON = (() => {
   try { const q = new URLSearchParams(location.search).get('data'); if (q) return q; } catch(e){}
   return 'https://drmohx1.github.io/paldose-packs/paldose.json';
@@ -9,6 +9,7 @@ const FALLBACK_JSON = './fallback.json';
 const APP_VERSION = '1.0.0';
 
 let DATA = null;   // { imported_at, source, generated, items:[...] }
+let DRUGS = {};    // code -> { sci, form, size, price } from the PALDOSE drug data (drugs-mini.json)
 let DEC  = {};     // code -> { s:'a'|'r', r:string, t:epochms }
 let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
 let UI = { filter:'generated', cur:null, undo:[] };
@@ -495,7 +496,7 @@ function paintStats(){
   $('#barR').style.width = (c.no / tot * 100) + '%';
   const it0 = currentItem();
   const decidedNow = it0 && DEC[it0.code];
-  $('#btnUndo').disabled = !(decidedNow || UI.undo.length);
+  const undoBtn = $('#btnUndo'); if (undoBtn) undoBtn.disabled = !(decidedNow || UI.undo.length);
   const doneN = c.ok + c.no, allN = c.total;
   const pl = $('#progLabel'), pc = $('#progCount');
   if (pl) pl.textContent = 'راجعت ' + doneN.toLocaleString('en-US') + ' من ' + allN.toLocaleString('en-US') + ' ' + countNoun();
@@ -536,6 +537,33 @@ function stateBadges(it){
   return out;
 }
 
+const FORM_ICON = {
+  tab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="12" r="5"/><path d="M9 7v10"/><rect x="14.5" y="8" width="7" height="8" rx="4" transform="rotate(-20 18 12)"/></svg>',
+  cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="11" height="8" rx="4"/><path d="M14 8h3a4 4 0 010 8h-3"/></svg>',
+  vial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v3l1 2v11a2 2 0 01-2 2h-4a2 2 0 01-2-2V8l1-2z"/><path d="M8 12h8"/></svg>',
+  amp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l3 4-1 3v9a2 2 0 01-2 2 2 2 0 01-2-2V10L9 7z"/></svg>',
+  bottle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3h4v3h-4z"/><path d="M8 8h8v11a2 2 0 01-2 2h-4a2 2 0 01-2-2z"/></svg>',
+  drops:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 01-10 0c0-2.5 2-5 5-9z"/></svg>',
+  tube:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v14a3 3 0 01-3 3h-2a3 3 0 01-3-3z"/><path d="M8 8h8"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 016 0"/></svg>',
+  supp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 4 4 6 4 9a4 4 0 01-8 0c0-3 1-5 4-9z"/></svg>',
+  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>'
+};
+function formIcon(form){
+  const f = (form || '').toLowerCase();
+  if (/suppos|ovul/.test(f)) return FORM_ICON.supp;
+  if (/drop|eye|ear|solution|syrup|suspension|elixir|spray|emulsion/.test(f)) return FORM_ICON.drops;
+  if (/capsule|caps/.test(f)) return FORM_ICON.cap;
+  if (/tablet|film|coated/.test(f)) return FORM_ICON.tab;
+  if (/vial|infusion/.test(f)) return FORM_ICON.vial;
+  if (/ampoule/.test(f)) return FORM_ICON.amp;
+  if (/sachet|powder|gran|bag/.test(f)) return FORM_ICON.bag;
+  if (/cream|ointment|gel|paste/.test(f)) return FORM_ICON.tube;
+  if (/bottle|lotion|shampoo/.test(f)) return FORM_ICON.bottle;
+  return FORM_ICON.other;
+}
+function drugOf(it){ return DRUGS[it.code] || null; }
+
 function paint(){
   paintStats(); paintSource(); paintCheck();
   const deck = $('#deck');
@@ -544,45 +572,82 @@ function paint(){
   if (!it){
     deck.appendChild(el('div', 'empty', DATA
       ? '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.'
-      : '<b>ما في ملف</b>استورد paldose.json من القائمة.'));
+      : '<b>ما في ملف</b>بيتحمّل paldose.json لحاله…'));
     return;
   }
-  const card = el('div', 'card'); card.id = 'card';
-  const photo = el('div', 'photo');
-  const img = new Image();
-  img.alt = it.name; img.decoding = 'async'; img.draggable = false; img.className = 'blur';
-  img.onload = () => img.classList.remove('blur');
-  img.onerror = () => {
-    if (!img.dataset.fb && it.img !== thumbOf(it)){ img.dataset.fb = '1'; img.src = it.img; return; }
-    LINKS[it.img] = { ok:false, st:0, ct:'', t:Date.now() }; saveLinks();
-    const b = card.querySelector('.badges'); if (b && !b.textContent.includes('مكسور')) b.appendChild(el('span','badge bad','رابط مكسور'));
-  };
-  img.src = thumbOf(it);
-  photo.appendChild(img);
+  const d = drugOf(it);
+  const card = el('div', 'card drug-card'); card.id = 'card';
 
-  const name = el('div', 'name');
-  name.appendChild(el('h2', null, escapeHtml(it.name)));
-  const sub = el('div', 'sub');
-  if (it.company) sub.appendChild(el('em', null, escapeHtml(it.company)));
-  name.appendChild(sub);
+  const imgBox = el('div', 'dc-image');
+  const thumb = new Image();
+  thumb.alt = it.name; thumb.decoding = 'async'; thumb.draggable = false;
+  thumb.onload = () => thumb.classList.add('ready');
+  thumb.onerror = () => { if (!thumb.dataset.fb && it.img && it.img !== thumbOf(it)){ thumb.dataset.fb = '1'; thumb.src = it.img; } };
+  thumb.src = thumbOf(it);
+  imgBox.appendChild(thumb);
 
-  const foot = el('div', 'foot');
-  foot.appendChild(el('div', 'code', it.code));
-  foot.appendChild(el('div', 'meta', escapeHtml(it.state === 'generated' ? 'صورة مولّدة · ليست صورة حقيقية' : (it.kind || it.market || ''))));
+  const top = el('div', 'dc-top');
+  const comp = el('div', 'dc-company');
+  comp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V8l7-4v4l7-4v17H3zm3-3h3v-3H6v3zm5 0h3v-3h-3v3zm-5-5h3v-3H6v3zm5 0h3v-3h-3v3zM17 21h4V9l-4-2v14z"/></svg>' +
+    '<span>' + escapeHtml(it.company || '—') + '</span>';
+  top.appendChild(comp);
+  if (it.state === 'generated') top.appendChild(el('span', 'dc-gen', 'مولّدة'));
 
-  const badges = el('div', 'badges');
-  stateBadges(it).forEach(([cls, txt]) => badges.appendChild(el('span', 'badge ' + cls, escapeHtml(txt))));
-  if (badges.children.length) name.appendChild(badges);
+  const info = el('div', 'dc-info');
+  info.appendChild(el('h3', 'dc-name', escapeHtml(it.name)));
+  const meta = el('div', 'dc-meta-row');
+  const sci = (d && d.sci) ? d.sci : '';
+  meta.appendChild(el('span', 'dc-active', escapeHtml(sci || it.code)));
+  info.appendChild(meta);
+  const prow = el('div', 'dc-price-row');
+  prow.appendChild(el('span', 'dc-price', (d && d.price != null && d.price !== '') ? (escapeHtml(String(d.price)) + ' ₪') : '—'));
+  prow.appendChild(el('span', 'dc-code', it.code));
+  info.appendChild(prow);
+
+  const acts = el('div', 'dc-actions');
+  const formChip = el('div', 'dc-form');
+  formChip.innerHTML = formIcon(d && d.form) + '<span>' + escapeHtml((d && d.form) ? d.form : '—') + '</span>';
+  acts.appendChild(formChip);
+  const bApp = el('button', 'dc-approve', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg> اعتماد');
+  bApp.id = 'btnApprove'; bApp.setAttribute('aria-label','اعتماد');
+  acts.appendChild(bApp);
+  const row = el('div', 'dc-row');
+  const bRej = el('button', 'dc-reject', 'رفض'); bRej.id = 'btnReject';
+  const bUndo = el('button', 'dc-undo', 'تراجع'); bUndo.id = 'btnUndo'; bUndo.disabled = !(DEC[it.code] || UI.undo.length);
+  row.appendChild(bRej); row.appendChild(bUndo);
+  acts.appendChild(row);
 
   const tOk = el('div', 'tint ok', '<span>اعتماد</span>');
   const tNo = el('div', 'tint no', '<span>رفض</span>');
 
   UI.cur = it.code;
-  card.append(name, photo, foot, tOk, tNo);
+  card.append(imgBox, top, info, acts, tOk, tNo);
   deck.appendChild(card);
-  bindSwipe(card, it);
 
+  const shot = el('div', 'shot'); shot.id = 'shot';
+  const big = new Image();
+  big.alt = it.name; big.decoding = 'async'; big.draggable = false;
+  big.onload = () => { big.classList.add('ready'); const ph = shot.querySelector('.ph'); if (ph) ph.remove(); };
+  big.onerror = () => { if (!big.dataset.fb && it.img && it.img !== thumbOf(it)){ big.dataset.fb = '1'; big.src = it.img; return; }
+    const ph = shot.querySelector('.ph'); if (ph) ph.textContent = 'الصورة ما فتحت'; };
+  big.src = thumbOf(it);
+  const full = new Image();
+  full.onload = () => { if (UI.cur === it.code) big.src = it.img; };
+  full.src = it.img;
+  shot.appendChild(big);
+  shot.appendChild(el('div', 'ph', 'عم تفتح…'));
+  deck.appendChild(shot);
+
+  bindSwipe(deck, it);
+  wireCard(it);
   preloadAround();
+}
+function wireCard(it){
+  const a = $('#btnApprove'), r = $('#btnReject'), u = $('#btnUndo');
+  if (a) a.onclick = e => { e.stopPropagation(); approve(); };
+  if (r) r.onclick = e => { e.stopPropagation(); openReason(it); };
+  if (u) u.onclick = e => { e.stopPropagation(); undoClick(); };
+  const s = $('#shot'); if (s) s.onclick = () => openZoom(it);
 }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -637,6 +702,14 @@ function openZoom(it){
 function closeZoom(){ $('#zoom').classList.remove('open'); }
 
 /* ---------- decisions ---------- */
+function undoClick(){
+  const cur = currentItem();
+  if (cur && DEC[cur.code]){
+    undoCode(cur.code); toast('انحذف الحكم عن ' + cur.code); paint(); return;
+  }
+  const it = undoLast();
+  if (it){ paint(); toast('رجعنا ' + it.code); } else toast('ما في شي نتراجع عنه');
+}
 function approve(){
   const it = currentItem(); if (!it || DEC[it.code]) return;
   decide(it, 'a', '');
@@ -650,7 +723,7 @@ function reject(reason){
   animateOut(-1);
 }
 function animateOut(dir){
-  const card = $('#card');
+  const card = document.querySelector('.deck');
   if (card){
     card.style.transition = 'transform .24s ease-in, opacity .24s';
     card.style.transform = 'translate(' + (dir * 130) + '%,0) rotate(' + (dir * 14) + 'deg)';
@@ -731,6 +804,18 @@ function importFile(file){
     toast('تم الاستيراد: ' + items.length.toLocaleString('en-US') + ' صورة');
   };
   fr.readAsText(file);
+}
+
+async function loadDrugs(){
+  const cached = jread(LS.drugs, null);
+  if (cached && cached.items) DRUGS = cached.items;
+  try{
+    const r = await fetch('./drugs-mini.json', { cache:'no-cache' });
+    if (r.ok){
+      const j = await r.json();
+      if (j && j.items){ DRUGS = j.items; jwrite(LS.drugs, { generated:j.generated || '', items:j.items }); }
+    }
+  }catch(e){}
 }
 
 async function refreshFromServer(silent){
@@ -854,6 +939,7 @@ function clearDecisions(){
 /* ---------- wiring ---------- */
 async function boot(){
   loadAll();
+  await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
   if (DATA && DATA.items && DATA.items.length){
     $('#onb').classList.add('hide');
@@ -879,19 +965,6 @@ async function boot(){
     toast(recovered > 0 ? ('رجّعنا ' + recovered + ' حكم من النسخة الاحتياطية') : 'رجّعنا الملف والأحكام من النسخة الاحتياطية');
   }
 
-  $('#btnApprove').onclick = approve;
-  $('#btnReject').onclick = () => { const it = currentItem(); if (it) openReason(it); };
-  $('#btnUndo').onclick = () => {
-    const cur = currentItem();
-    if (cur && DEC[cur.code]){
-      undoCode(cur.code);
-      toast('انحذف الحكم عن ' + cur.code);
-      paint();
-      return;
-    }
-    const it = undoLast();
-    if (it){ paint(); toast('رجعنا ' + it.code); } else toast('ما في شي نتراجع عنه');
-  };
   $('#zoomClose').onclick = closeZoom;
   $('#zoomImg').onclick = () => $('#zoom').classList.toggle('zoomed');
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
