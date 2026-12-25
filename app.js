@@ -222,7 +222,7 @@ function nextUndecided(from){
 function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
 function countNoun(){
-  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة جديدة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
+  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة للمراجعة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
 }
 function filterLabel(){
   return UI.filter === 'recent' ? 'للمراجعة'
