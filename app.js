@@ -14,6 +14,7 @@ let DEC  = {};     // code -> { s:'a'|'r', r:string, t:epochms }
 let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
 let UI = { filter:'generated', cur:null, undo:[] };
 let ORDER = [];    // indexes into DATA.items for the active filter
+let RECENT = [];   // codes whose image was published most recently (recent.json), newest queue first
 let POS = 0;
 
 /* ---------- storage ---------- */
@@ -131,6 +132,15 @@ async function loadDecided(){
   }catch(e){}
 }
 
+async function loadRecent(){
+  try{
+    const r = await fetch('recent.json?v=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    RECENT = Array.isArray(j && j.codes) ? j.codes : [];
+  }catch(e){}
+}
+
 /* ---------- items ---------- */
 function normItem(it){
   if (!it || !it.code) return null;
@@ -160,10 +170,16 @@ function rebuildOrder(keepPos){
   if (DATA && DATA.items){
     for (let i=0;i<DATA.items.length;i++){
       const it = DATA.items[i];
+      if (UI.filter === 'recent'){ continue; }          // filled below, in recent.json order
       if (UI.filter === 'photos'){ if (it.state === 'photograph') ORDER.push(i); }
       else if (UI.filter === 'generated'){ if (it.state === 'generated') ORDER.push(i); }
       else ORDER.push(i);
     }
+  }
+  if (UI.filter === 'recent' && DATA && DATA.items){
+    const idx = new Map();
+    for (let i=0;i<DATA.items.length;i++) idx.set(DATA.items[i].code, i);
+    for (const c of RECENT){ const i = idx.get(c); if (i != null) ORDER.push(i); }
   }
   if (!ORDER.length){ POS = 0; return; }
   const at = prev ? ORDER.findIndex(i => DATA.items[i].code === prev) : -1;
@@ -191,10 +207,11 @@ function nextUndecided(from){
 function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
 function countNoun(){
-  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
+  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة جديدة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
 }
 function filterLabel(){
-  return UI.filter === 'photos' ? 'الصور الحقيقية'
+  return UI.filter === 'recent' ? 'الجديد'
+       : UI.filter === 'photos' ? 'الصور الحقيقية'
        : UI.filter === 'generated' ? 'الصور المولّدة' : 'كل اللي إله صورة';
 }
 function filterCount(){ return ORDER.length; }
@@ -516,7 +533,8 @@ function paintStats(){
   $('#hint').textContent = decidedNow
     ? (it0.code + ' محكوم سابقاً: ' + (decidedNow.s === 'a' ? 'معتمد' : 'مرفوض') + ' · اضغط تراجع لتغييره')
     : (c.filterTotal
-        ? (UI.filter === 'generated' ? 'مولّدة · سواب يمين = اعتماد · سواب يسار = رفض'
+        ? (UI.filter === 'recent' ? 'جديد · سواب يمين = اعتماد · سواب يسار = رفض'
+           : UI.filter === 'generated' ? 'مولّدة · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
         : 'ما في صور بهالفلتر');
 }
@@ -1033,6 +1051,7 @@ function clearDecisions(){
 async function boot(){
   loadAll();
   await loadDecided();
+  await loadRecent();
   await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
   if (DATA && DATA.items && DATA.items.length){
@@ -1049,6 +1068,15 @@ async function boot(){
       paint();
       const n = Object.keys(DEC).length;
       if (n) toast('في ' + n + ' حكم محفوظ على جهازك');
+    }
+  }
+  if (DATA && DATA.items && DATA.items.length && !UI.recentAuto && RECENT.length){
+    const have = new Set(DATA.items.map(it => it.code));
+    if (RECENT.some(c => have.has(c) && !DEC[c])){
+      UI.filter = 'recent'; UI.recentAuto = true; saveUI();
+      rebuildOrder(false);
+      POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length;
+      paint(); paintMenu();
     }
   }
   setTimeout(() => refreshFromServer(true), 1200);
@@ -1112,7 +1140,9 @@ async function boot(){
 
 function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
-  $('#filterNote').textContent = UI.filter === 'generated'
+  $('#filterNote').textContent = UI.filter === 'recent'
+    ? 'الصور اللي نُشرت آخر شي — الجداد أول (' + filterCount().toLocaleString('en-US') + ').'
+    : UI.filter === 'generated'
     ? 'الصور المولّدة بس — اللي انرصفت وبتزيد كل ليلة (' + filterCount().toLocaleString('en-US') + ').'
     : UI.filter === 'photos'
     ? 'الصور الحقيقية بس — اللي بدها عينك (' + filterCount().toLocaleString('en-US') + ').'
@@ -1131,7 +1161,7 @@ function jump(){
   if (!q) return;
   const it = itemByCode(q) || (DATA && DATA.items.find(i => i.code.toUpperCase().replace(/[^0-9]/g,'') === q.replace(/[^0-9]/g,'') && q.replace(/[^0-9]/g,'').length > 2));
   if (!it){ toast('ما لقيت الكود ' + q); return; }
-  if (UI.filter === 'photos' && it.state !== 'photograph'){ UI.filter = 'all'; saveUI(); rebuildOrder(false); }
+  if ((UI.filter === 'photos' && it.state !== 'photograph') || (UI.filter === 'recent' && !RECENT.includes(it.code))){ UI.filter = 'all'; saveUI(); rebuildOrder(false); }
   const p = ORDER.findIndex(i => DATA.items[i].code === it.code);
   if (p < 0){ toast('هاد الكود ما إله صورة'); return; }
   POS = p; saveUI(); paint(); closeSheet('menu');
