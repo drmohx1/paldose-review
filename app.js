@@ -214,9 +214,7 @@ function rebuildOrder(keepPos){
   if (UI.filter === 'recent' && DATA && DATA.items){
     const idx = new Map();
     for (let i=0;i<DATA.items.length;i++) idx.set(DATA.items[i].code, i);
-    const lim = UI.limit || PAGE;
     for (const c of RECENT){
-      if (ORDER.length >= lim) break;
       const i = idx.get(c); if (i != null) ORDER.push(i);
     }
   }
@@ -711,19 +709,9 @@ function paint(){
   deck.innerHTML = '';
   const it = currentItem();
   if (!it){
-    const more = UI.filter === 'recent' && RECENT.length > (UI.limit || PAGE);
-    const box = el('div', 'empty', DATA
-      ? (more
-          ? '<b>خلصت الدفعة (' + filterCount().toLocaleString('en-US') + ' من ' + RECENT.length.toLocaleString('en-US') + ')</b>في كروت كمان بالدور.'
-          : '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.')
-      : '<b>ما في ملف</b>بيتحمّل paldose.json لحاله…');
-    deck.appendChild(box);
-    if (more){
-      const b = el('button', 'btn sm primary', 'حمّل ' + PAGE + ' كمان');
-      b.style.margin = '14px auto 0'; b.style.display = 'block';
-      b.onclick = loadMore;
-      box.appendChild(b);
-    }
+    deck.appendChild(el('div', 'empty', DATA
+      ? '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.'
+      : '<b>ما في ملف</b>بيتحمّل paldose.json لحاله…'));
     return;
   }
   const d = drugOf(it);
@@ -731,7 +719,7 @@ function paint(){
 
   const imgBox = el('div', 'dc-image');
   const thumb = new Image();
-  thumb.alt = it.name; thumb.decoding = 'async'; thumb.draggable = false;
+  thumb.alt = it.name; thumb.decoding = 'async'; thumb.draggable = false; thumb.loading = 'lazy';
   thumb.onload = () => thumb.classList.add('ready');
   thumb.onerror = () => { if (!thumb.dataset.fb && it.img && it.img !== thumbOf(it)){ thumb.dataset.fb = '1'; thumb.src = it.img; } };
   thumb.src = thumbOf(it);
@@ -1204,7 +1192,7 @@ function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
   $('#filterNote').textContent = UI.filter === 'recent'
     ? 'كل اللي إله صورة ولسا ما انحكم — الجداد أول. محمّل ' + filterCount().toLocaleString('en-US') +
-      ' من ' + RECENT.length.toLocaleString('en-US') + '، والموقع بيخفي اللي حكمت عليه.'
+      '، والموقع بيخفي اللي حكمت عليه.'
     : UI.filter === 'generated'
     ? 'الصور المولّدة بس — اللي انرصفت وبتزيد كل ليلة (' + filterCount().toLocaleString('en-US') + ').'
     : UI.filter === 'photos'
