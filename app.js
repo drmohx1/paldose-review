@@ -749,8 +749,8 @@ function paint(){
     const bd = el('span', 'dc-gen', 'إعادة مراجعة · كانت ' + (rc.was === 'approved' ? 'معتمدة' : 'مرفوضة') + ' وصورتها تبدّلت');
     bd.style.background = '#7a4b00'; bd.style.color = '#ffd9a3';
     bd.style.fontSize = '11.5px';
-    reRow = el('div', 'dc-top');
-    reRow.style.margin = '2px 0 0';
+    reRow = el('div');
+    reRow.style.cssText = 'display:flex;margin:0 0 3px;direction:rtl';
     reRow.appendChild(bd);
   }
 
@@ -782,9 +782,8 @@ function paint(){
   const tNo = el('div', 'tint no', '<span>رفض</span>');
 
   UI.cur = it.code;
-  card.append(imgBox, top);
-  if (reRow) card.appendChild(reRow);
-  card.append(info, acts, tOk, tNo);
+  if (reRow) info.insertBefore(reRow, info.firstChild);
+  card.append(imgBox, top, info, acts, tOk, tNo);
   deck.appendChild(card);
 
   const shot = el('div', 'shot'); shot.id = 'shot';
