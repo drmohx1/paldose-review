@@ -14,7 +14,8 @@ let DEC  = {};     // code -> { s:'a'|'r', r:string, t:epochms }
 let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
 let UI = { filter:'generated', cur:null, undo:[] };
 let ORDER = [];    // indexes into DATA.items for the active filter
-let RECENT = [];   // codes whose image was published most recently (recent.json), newest queue first
+let RECENT = [];   // full review order: every code with an image, newest first (review.json)
+const PAGE = 300;  // how many cards the review queue loads at a time
 let POS = 0;
 
 /* ---------- storage ---------- */
@@ -133,12 +134,22 @@ async function loadDecided(){
 }
 
 async function loadRecent(){
-  try{
-    const r = await fetch('recent.json?v=' + Date.now(), {cache:'no-store'});
-    if (!r.ok) return;
-    const j = await r.json();
-    RECENT = Array.isArray(j && j.codes) ? j.codes : [];
-  }catch(e){}
+  for (const f of ['review.json','recent.json']){
+    try{
+      const r = await fetch(f + '?v=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (Array.isArray(j && j.codes) && j.codes.length){ RECENT = j.codes; return; }
+    }catch(e){}
+  }
+}
+
+function loadMore(){
+  UI.limit = (UI.limit || PAGE) + PAGE; saveUI();
+  rebuildOrder(false);
+  const p = firstUndecided(0); POS = p >= 0 ? p : ORDER.length;
+  saveUI(); paint(); paintMenu();
+  toast('حمّلنا ' + Math.min(UI.limit, RECENT.length).toLocaleString('en-US') + ' كارت');
 }
 
 /* ---------- items ---------- */
@@ -179,7 +190,11 @@ function rebuildOrder(keepPos){
   if (UI.filter === 'recent' && DATA && DATA.items){
     const idx = new Map();
     for (let i=0;i<DATA.items.length;i++) idx.set(DATA.items[i].code, i);
-    for (const c of RECENT){ const i = idx.get(c); if (i != null) ORDER.push(i); }
+    const lim = UI.limit || PAGE;
+    for (const c of RECENT){
+      if (ORDER.length >= lim) break;
+      const i = idx.get(c); if (i != null) ORDER.push(i);
+    }
   }
   if (!ORDER.length){ POS = 0; return; }
   const at = prev ? ORDER.findIndex(i => DATA.items[i].code === prev) : -1;
@@ -210,7 +225,7 @@ function countNoun(){
   return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة جديدة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
 }
 function filterLabel(){
-  return UI.filter === 'recent' ? 'الجديد'
+  return UI.filter === 'recent' ? 'للمراجعة'
        : UI.filter === 'photos' ? 'الصور الحقيقية'
        : UI.filter === 'generated' ? 'الصور المولّدة' : 'كل اللي إله صورة';
 }
@@ -672,9 +687,19 @@ function paint(){
   deck.innerHTML = '';
   const it = currentItem();
   if (!it){
-    deck.appendChild(el('div', 'empty', DATA
-      ? '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.'
-      : '<b>ما في ملف</b>بيتحمّل paldose.json لحاله…'));
+    const more = UI.filter === 'recent' && RECENT.length > (UI.limit || PAGE);
+    const box = el('div', 'empty', DATA
+      ? (more
+          ? '<b>خلصت الدفعة (' + filterCount().toLocaleString('en-US') + ' من ' + RECENT.length.toLocaleString('en-US') + ')</b>في كروت كمان بالدور.'
+          : '<b>خلصت هالمجموعة 🎉</b>ما بقي صور بهالفلتر. صدّر القوائم من القائمة.')
+      : '<b>ما في ملف</b>بيتحمّل paldose.json لحاله…');
+    deck.appendChild(box);
+    if (more){
+      const b = el('button', 'btn sm primary', 'حمّل ' + PAGE + ' كمان');
+      b.style.margin = '14px auto 0'; b.style.display = 'block';
+      b.onclick = loadMore;
+      box.appendChild(b);
+    }
     return;
   }
   const d = drugOf(it);
@@ -1141,7 +1166,8 @@ async function boot(){
 function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
   $('#filterNote').textContent = UI.filter === 'recent'
-    ? 'الصور اللي نُشرت آخر شي — الجداد أول (' + filterCount().toLocaleString('en-US') + ').'
+    ? 'كل اللي إله صورة ولسا ما انحكم — الجداد أول. محمّل ' + filterCount().toLocaleString('en-US') +
+      ' من ' + RECENT.length.toLocaleString('en-US') + '، والموقع بيخفي اللي حكمت عليه.'
     : UI.filter === 'generated'
     ? 'الصور المولّدة بس — اللي انرصفت وبتزيد كل ليلة (' + filterCount().toLocaleString('en-US') + ').'
     : UI.filter === 'photos'
