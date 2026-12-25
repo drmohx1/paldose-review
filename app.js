@@ -120,6 +120,17 @@ function saveData(){
   return ok;
 }
 
+/* ---------- codes the user already decided (hidden from every queue) ---------- */
+let DECIDED = new Set();
+async function loadDecided(){
+  try{
+    const r = await fetch('decided.json?v=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    DECIDED = new Set([...(j.approved || []), ...(j.rejected || [])]);
+  }catch(e){}
+}
+
 /* ---------- items ---------- */
 function normItem(it){
   if (!it || !it.code) return null;
@@ -135,6 +146,7 @@ function normItem(it){
 }
 
 function applyDataset(items, meta){
+  if (DECIDED.size) items = items.filter(it => !it || !DECIDED.has(it.code));
   DATA = { imported_at: new Date().toISOString(), source: meta.source || 'import',
            generated: meta.generated || '', file: meta.file || '', items };
   saveData();
@@ -1020,6 +1032,7 @@ function clearDecisions(){
 /* ---------- wiring ---------- */
 async function boot(){
   loadAll();
+  await loadDecided();
   await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
   if (DATA && DATA.items && DATA.items.length){
