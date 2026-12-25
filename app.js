@@ -152,6 +152,19 @@ function loadMore(){
   toast('حمّلنا ' + Math.min(UI.limit, RECENT.length).toLocaleString('en-US') + ' كارت');
 }
 
+
+/* the server-side decision lists: approved.json + rejected.json (survive any device, any cache clear) */
+async function loadDecisionLists(){
+  for (const f of ['approved.json','rejected.json']){
+    try{
+      const r = await fetch(f + '?v=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) continue;
+      const j = await r.json();
+      for (const c of (j.codes || [])) DECIDED.add(c);
+    }catch(e){}
+  }
+}
+
 /* ---------- items ---------- */
 function normItem(it){
   if (!it || !it.code) return null;
@@ -1076,6 +1089,7 @@ function clearDecisions(){
 async function boot(){
   loadAll();
   await loadDecided();
+  await loadDecisionLists();
   await loadRecent();
   await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
