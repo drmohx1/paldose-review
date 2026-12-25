@@ -15,6 +15,7 @@ let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
 let UI = { filter:'generated', cur:null, undo:[] };
 let ORDER = [];    // indexes into DATA.items for the active filter
 let RECENT = [];   // full review order: every code with an image, newest first (review.json)
+let RECHECK = new Map();  // code -> { was:'approved'|'rejected', decided_at, image_at } — picture replaced after the decision
 const PAGE = 300;  // how many cards the review queue loads at a time
 let POS = 0;
 
@@ -129,7 +130,17 @@ async function loadDecided(){
     const r = await fetch('decided.json?v=' + Date.now(), {cache:'no-store'});
     if (!r.ok) return;
     const j = await r.json();
-    DECIDED = new Set([...(j.approved || []), ...(j.rejected || [])]);
+    DECIDED = new Set([...(j.approved || []), ...(j.rejected || [])].filter(c => !RECHECK.has(c)));
+  }catch(e){}
+}
+
+async function loadRecheck(){
+  try{
+    const r = await fetch('recheck.json?v=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    RECHECK = new Map();
+    for (const it of (j.items || [])) if (it && it.code) RECHECK.set(it.code, it);
   }catch(e){}
 }
 
@@ -160,7 +171,7 @@ async function loadDecisionLists(){
       const r = await fetch(f + '?v=' + Date.now(), {cache:'no-store'});
       if (!r.ok) continue;
       const j = await r.json();
-      for (const c of (j.codes || [])) DECIDED.add(c);
+      for (const c of (j.codes || [])) if (!RECHECK.has(c)) DECIDED.add(c);
     }catch(e){}
   }
 }
@@ -246,7 +257,7 @@ function filterCount(){ return ORDER.length; }
 
 /* ---------- decisions ---------- */
 function decide(item, s, reason){
-  if (!item || DEC[item.code]) return false;   // a code gets exactly one decision, ever
+  if (!item || (DEC[item.code] && !RECHECK.has(item.code))) return false;   // one decision, except a re-review card
   DEC[item.code] = { s, r: (reason||'').trim(), t: Date.now() };
   UI.undo = UI.undo.filter(c => c !== item.code);
   UI.undo.push(item.code);
@@ -732,6 +743,12 @@ function paint(){
     '<span>' + escapeHtml(it.company || '—') + '</span>';
   top.appendChild(comp);
   if (it.state === 'generated') top.appendChild(el('span', 'dc-gen', 'مولّدة'));
+  if (RECHECK.has(it.code)){
+    const rc = RECHECK.get(it.code);
+    const bd = el('span', 'dc-gen', 'إعادة مراجعة · كانت ' + (rc.was === 'approved' ? 'معتمدة' : 'مرفوضة') + ' وصورتها تبدّلت');
+    bd.style.background = '#7a4b00'; bd.style.color = '#ffd9a3';
+    top.appendChild(bd);
+  }
 
   const info = el('div', 'dc-info');
   info.appendChild(el('h3', 'dc-name', escapeHtml(it.name)));
@@ -1088,6 +1105,7 @@ function clearDecisions(){
 /* ---------- wiring ---------- */
 async function boot(){
   loadAll();
+  await loadRecheck();
   await loadDecided();
   await loadDecisionLists();
   await loadRecent();
