@@ -743,11 +743,15 @@ function paint(){
     '<span>' + escapeHtml(it.company || '—') + '</span>';
   top.appendChild(comp);
   if (it.state === 'generated') top.appendChild(el('span', 'dc-gen', 'مولّدة'));
+  let reRow = null;
   if (RECHECK.has(it.code)){
     const rc = RECHECK.get(it.code);
     const bd = el('span', 'dc-gen', 'إعادة مراجعة · كانت ' + (rc.was === 'approved' ? 'معتمدة' : 'مرفوضة') + ' وصورتها تبدّلت');
     bd.style.background = '#7a4b00'; bd.style.color = '#ffd9a3';
-    top.appendChild(bd);
+    bd.style.fontSize = '11.5px';
+    reRow = el('div', 'dc-top');
+    reRow.style.margin = '2px 0 0';
+    reRow.appendChild(bd);
   }
 
   const info = el('div', 'dc-info');
@@ -778,7 +782,9 @@ function paint(){
   const tNo = el('div', 'tint no', '<span>رفض</span>');
 
   UI.cur = it.code;
-  card.append(imgBox, top, info, acts, tOk, tNo);
+  card.append(imgBox, top);
+  if (reRow) card.appendChild(reRow);
+  card.append(info, acts, tOk, tNo);
   deck.appendChild(card);
 
   const shot = el('div', 'shot'); shot.id = 'shot';
