@@ -15,6 +15,8 @@ let LINKS = {};    // url  -> { ok:bool, st:int, ct:string, t:epochms }
 let UI = { filter:'generated', cur:null, undo:[] };
 let ORDER = [];    // indexes into DATA.items for the active filter
 let RECENT = [];   // full review order: every code with an image, newest first (review.json)
+let PENDING = [];  // the new batch: images that are NOT live yet (./pending/<code>.jpg)
+let PENDING_BATCH = '';
 let RECHECK = new Map();  // code -> { was:'approved'|'rejected', decided_at, image_at } — picture replaced after the decision
 const PAGE = 300;  // how many cards the review queue loads at a time
 let POS = 0;
@@ -116,7 +118,7 @@ function saveData(){
   // keep the local copy slim: the long registry reason strings are not needed on the device
   const slim = DATA ? { imported_at: DATA.imported_at, source: DATA.source, generated: DATA.generated, file: DATA.file,
     items: DATA.items.map(it => ({ code:it.code, name:it.name, company:it.company, market:it.market,
-      state:it.state, img:it.img, gen:it.gen, kind:it.kind })) } : DATA;
+      state:it.state, img:it.img, gen:it.gen, kind:it.kind, px:it.px, note:it.note })) } : DATA;
   const ok = jwrite(LS.data, slim);
   if (!ok) toast('مساحة التخزين مليانة — الملف كبير كتير للحفظ');
   if (ok) idbSet('data', slim);
@@ -141,6 +143,21 @@ async function loadRecheck(){
     const j = await r.json();
     RECHECK = new Map();
     for (const it of (j.items || [])) if (it && it.code) RECHECK.set(it.code, it);
+  }catch(e){}
+}
+
+async function loadPending(){
+  try{
+    const r = await fetch('pending.json?v=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    PENDING_BATCH = j.batch || '';
+    PENDING = (j.items || []).filter(p => p && p.code).map(p => ({
+      code:p.code, name:p.name || '', company:p.company || '', market:p.market || '',
+      state:'pending', img:p.img || ('./pending/' + p.code + '.jpg'), gen:false,
+      kind:p.kind || 'physical_photo', flags:p.flags || [], reason:'', zero:'',
+      px:p.px || '', note:p.note || ''
+    }));
   }catch(e){}
 }
 
@@ -192,6 +209,10 @@ function normItem(it){
 
 function applyDataset(items, meta){
   if (DECIDED.size) items = items.filter(it => !it || !DECIDED.has(it.code));
+  if (PENDING.length){
+    const pend = new Set(PENDING.map(p => p.code));
+    items = PENDING.concat(items.filter(it => it && !pend.has(it.code)));
+  }
   DATA = { imported_at: new Date().toISOString(), source: meta.source || 'import',
            generated: meta.generated || '', file: meta.file || '', items };
   saveData();
@@ -206,7 +227,8 @@ function rebuildOrder(keepPos){
     for (let i=0;i<DATA.items.length;i++){
       const it = DATA.items[i];
       if (UI.filter === 'recent'){ continue; }          // filled below, in recent.json order
-      if (UI.filter === 'photos'){ if (it.state === 'photograph') ORDER.push(i); }
+      if (UI.filter === 'pending'){ if (it.state === 'pending') ORDER.push(i); }
+      else if (UI.filter === 'photos'){ if (it.state === 'photograph') ORDER.push(i); }
       else if (UI.filter === 'generated'){ if (it.state === 'generated') ORDER.push(i); }
       else ORDER.push(i);
     }
@@ -244,10 +266,11 @@ function nextUndecided(from){
 function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
 function countNoun(){
-  return UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة للمراجعة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
+  return UI.filter === 'pending' ? 'صورة بالدفعة الجديدة' : UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة للمراجعة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
 }
 function filterLabel(){
-  return UI.filter === 'recent' ? 'للمراجعة'
+  return UI.filter === 'pending' ? 'الدفعة الجديدة'
+       : UI.filter === 'recent' ? 'للمراجعة'
        : UI.filter === 'photos' ? 'الصور الحقيقية'
        : UI.filter === 'generated' ? 'الصور المولّدة' : 'كل اللي إله صورة';
 }
@@ -570,13 +593,16 @@ function paintStats(){
   $('#hint').textContent = decidedNow
     ? (it0.code + ' محكوم سابقاً: ' + (decidedNow.s === 'a' ? 'معتمد' : 'مرفوض') + ' · اضغط تراجع لتغييره')
     : (c.filterTotal
-        ? (UI.filter === 'recent' ? 'جديد · سواب يمين = اعتماد · سواب يسار = رفض'
+        ? (UI.filter === 'pending' ? 'الدفعة الجديدة · سواب يمين = اعتماد · سواب يسار = رفض'
+           : UI.filter === 'recent' ? 'جديد · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'generated' ? 'مولّدة · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
         : 'ما في صور بهالفلتر');
 }
 
 function thumbOf(it){
+  // the new batch lives in ./pending/ until he approves it — never the packs URL
+  if (it.state === 'pending') return it.img;
   // generated renders keep their 300px thumb in the thumbs repo; older photos ship a local ./thumbs copy
   if (it.state === 'generated') return 'https://drmohx1.github.io/paldose-thumbs/' + it.code + '.jpg';
   return './thumbs/' + it.code + '.jpg';
@@ -726,6 +752,11 @@ function paint(){
   imgBox.appendChild(thumb);
 
   const top = el('div', 'dc-top');
+  if (it.state === 'pending'){
+    const nb = el('span', 'dc-gen', 'دفعة جديدة · بانتظار قرارك');
+    nb.style.background = '#0d4f8b'; nb.style.color = '#d6ecff'; nb.style.fontWeight = '800';
+    top.appendChild(nb);
+  }
   const comp = el('div', 'dc-company');
   comp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V8l7-4v4l7-4v17H3zm3-3h3v-3H6v3zm5 0h3v-3h-3v3zm-5-5h3v-3H6v3zm5 0h3v-3h-3v3zM17 21h4V9l-4-2v14z"/></svg>' +
     '<span>' + escapeHtml(it.company || '—') + '</span>';
@@ -744,6 +775,22 @@ function paint(){
 
   const info = el('div', 'dc-info');
   info.appendChild(el('h3', 'dc-name', escapeHtml(it.name)));
+  if (it.state === 'pending' && (it.px || it.note)){
+    const pr = el('div');
+    pr.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px;direction:rtl';
+    if (it.px){
+      const sz = el('span', 'dc-gen', escapeHtml(it.px + ' بكسل'));
+      sz.style.background = '#233042'; sz.style.color = '#cfe0f5'; sz.dir = 'ltr';
+      pr.appendChild(sz);
+    }
+    if (it.note){
+      const nt = el('span', 'dc-gen', escapeHtml(it.note));
+      nt.style.background = '#5a3a00'; nt.style.color = '#ffe0a8'; nt.style.whiteSpace = 'normal';
+      nt.style.textAlign = 'right'; nt.style.lineHeight = '1.45';
+      pr.appendChild(nt);
+    }
+    info.appendChild(pr);
+  }
   const meta = el('div', 'dc-meta-row');
   const sci = (d && d.sci) ? d.sci : '';
   meta.appendChild(el('span', 'dc-active', escapeHtml(sci || it.code)));
@@ -1101,6 +1148,7 @@ async function boot(){
   await loadRecheck();
   await loadDecided();
   await loadDecisionLists();
+  await loadPending();
   await loadRecent();
   await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
@@ -1120,7 +1168,7 @@ async function boot(){
       if (n) toast('في ' + n + ' حكم محفوظ على جهازك');
     }
   }
-  if (DATA && DATA.items && DATA.items.length && !UI.recentAuto && RECENT.length){
+  if (DATA && DATA.items && DATA.items.length && !UI.recentAuto && RECENT.length && !PENDING.length){
     const have = new Set(DATA.items.map(it => it.code));
     if (RECENT.some(c => have.has(c) && !DEC[c])){
       UI.filter = 'recent'; UI.recentAuto = true; saveUI();
@@ -1128,6 +1176,12 @@ async function boot(){
       POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length;
       paint(); paintMenu();
     }
+  }
+  if (PENDING.length && UI.pendingBatch !== PENDING_BATCH){
+    UI.filter = 'pending'; UI.pendingBatch = PENDING_BATCH; UI.recentAuto = true; saveUI();
+    rebuildOrder(false);
+    POS = firstUndecided(0) >= 0 ? firstUndecided(0) : ORDER.length;
+    paint(); paintMenu();
   }
   setTimeout(() => refreshFromServer(true), 1200);
   if (recovered){
@@ -1190,7 +1244,9 @@ async function boot(){
 
 function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
-  $('#filterNote').textContent = UI.filter === 'recent'
+  $('#filterNote').textContent = UI.filter === 'pending'
+    ? 'الدفعة الجديدة — صور لسا مش منشورة عالموقع. سواب يمين = موافق عليها، سواب يسار = رفض مع السبب. (' + filterCount().toLocaleString('en-US') + ')'
+    : UI.filter === 'recent'
     ? 'كل اللي إله صورة ولسا ما انحكم — الجداد أول. محمّل ' + filterCount().toLocaleString('en-US') +
       '، والموقع بيخفي اللي حكمت عليه.'
     : UI.filter === 'generated'
