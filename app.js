@@ -146,9 +146,10 @@ async function loadRecheck(){
   }catch(e){}
 }
 
+const BATCH_PARAM = (new URLSearchParams(location.search).get('batch') || '').replace(/[^a-z0-9_.-]/gi, '');
 async function loadPending(){
   try{
-    const r = await fetch('pending.json?v=' + Date.now(), {cache:'no-store'});
+    const r = await fetch((BATCH_PARAM || 'pending.json') + '?v=' + Date.now(), {cache:'no-store'});
     if (!r.ok) return;
     const j = await r.json();
     PENDING_BATCH = j.batch || '';
