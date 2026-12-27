@@ -1,0 +1,840 @@
+{
+ "batch": "2026-12-27",
+ "exported_at": "2026-12-27T17:44",
+ "count": 119,
+ "items": [
+  {
+   "code": "PD-000391",
+   "name": "MOXEPHARM 500 MG 16 CAP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:21:55.406Z"
+  },
+  {
+   "code": "PD-000847",
+   "name": "VALZAN 160 TAB 30 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:23:40.545Z"
+  },
+  {
+   "code": "PD-000862",
+   "name": "ZALINASE PLUS NASAL SPRAY",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:23:48.183Z"
+  },
+  {
+   "code": "PD-000867",
+   "name": "TROVAN 40 MG TAB 28 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:23:53.872Z"
+  },
+  {
+   "code": "PD-000915",
+   "name": "FLUAMINIC DAY TIME COLD AND COUGH SYRUP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:25:02.964Z"
+  },
+  {
+   "code": "PD-001008",
+   "name": "AXIVO NASAL SPRAY WITH METERED DOSE PUMP (SUSP)",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:25:57.193Z"
+  },
+  {
+   "code": "PD-001010",
+   "name": "ADCEF 125 MG SUSP 60 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:26:01.172Z"
+  },
+  {
+   "code": "PD-001496",
+   "name": "NEDOMET GEL",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:26:07.499Z"
+  },
+  {
+   "code": "PD-001555",
+   "name": "EZOMAX 40 MG CAP 28 CAP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:27:05.496Z"
+  },
+  {
+   "code": "PD-001556",
+   "name": "EZOMAX 20 28 CAP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:27:08.243Z"
+  },
+  {
+   "code": "PD-002568",
+   "name": "VALZAN-HCT 160/25 TAB 30 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:28:54.988Z"
+  },
+  {
+   "code": "PD-002577",
+   "name": "SUPRAVIR 10 G CREAM",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:29:43.099Z"
+  },
+  {
+   "code": "PD-002582",
+   "name": "TROVAN 20 MG TAB TAB 30 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:31:29.390Z"
+  },
+  {
+   "code": "PD-002585",
+   "name": "TAILOL FORTE 250 MG SUSP (100 ML)",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:31:33.721Z"
+  },
+  {
+   "code": "PD-002617",
+   "name": "FLUAMINIC NIGHT TIME COLD AND COUGH SYRUP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:32:13.625Z"
+  },
+  {
+   "code": "PD-002677",
+   "name": "ADCEF 250 MG SUSP 60 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:32:15.791Z"
+  },
+  {
+   "code": "PD-001097",
+   "name": "ROGARON LEMON AND HONEY",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:40:50.541Z"
+  },
+  {
+   "code": "PD-002245",
+   "name": "NAROCIN TAB 275 MG 10 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-27T15:42:32.743Z"
+  },
+  {
+   "code": "PD-000039",
+   "name": "VASOPRESSIN FARMAK 20 IU/ML 10 AMP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:38:19.710Z"
+  },
+  {
+   "code": "PD-000198",
+   "name": "DOPAMINE HYDROCHLORIDE S.A.L.F. 200 MG/5 ML 5 AMP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:38:13.558Z"
+  },
+  {
+   "code": "PD-000204",
+   "name": "CO-DIOVAN 80/12.5 (FILM-COATED) TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:38:04.530Z"
+  },
+  {
+   "code": "PD-000237",
+   "name": "TIROFIBAN ALTAN 50 MCG/ML SOL FOR INF 250 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:59.555Z"
+  },
+  {
+   "code": "PD-000239",
+   "name": "TRAMADOL KALCEKS 100 MG/5 AMP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:50.574Z"
+  },
+  {
+   "code": "PD-000240",
+   "name": "CIPROFLOXACIN IV ALTAN 2 MG/ML 200 ML 20 BAG",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:43.008Z"
+  },
+  {
+   "code": "PD-000243",
+   "name": "CEFIXIME-MEDO 400 MG 10 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:35.758Z"
+  },
+  {
+   "code": "PD-000258",
+   "name": "CEFTRIAXONE MEDO 1 G VIAL",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:28.694Z"
+  },
+  {
+   "code": "PD-000262",
+   "name": "CEFUROXIME MEDO 750 MG VIAL",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:24.588Z"
+  },
+  {
+   "code": "PD-000306",
+   "name": "ENTOGYL 250 MG",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:18.752Z"
+  },
+  {
+   "code": "PD-000316",
+   "name": "DELALL 5000",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:15.359Z"
+  },
+  {
+   "code": "PD-000349",
+   "name": "DENACINE 150 CAP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:12.981Z"
+  },
+  {
+   "code": "PD-000361",
+   "name": "SULPRIM FORT 10 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:09.087Z"
+  },
+  {
+   "code": "PD-000393",
+   "name": "MEGASTOP PLUS 20 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:37:03.136Z"
+  },
+  {
+   "code": "PD-000400",
+   "name": "DEQUABAL 10 ML SOL",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:36:57.930Z"
+  },
+  {
+   "code": "PD-000454",
+   "name": "FUSYLIN 15 G OINT",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:36:47.655Z"
+  },
+  {
+   "code": "PD-000464",
+   "name": "SUNDEN HOSPITAL",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:36:40.375Z"
+  },
+  {
+   "code": "PD-001004",
+   "name": "CLINDEX TOPICAL SOL 30 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T22:10:16.567Z"
+  },
+  {
+   "code": "PD-001058",
+   "name": "RIVOXAR 10 MG TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T22:04:49.970Z"
+  },
+  {
+   "code": "PD-001176",
+   "name": "ESTELLE 35 21 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:59:03.981Z"
+  },
+  {
+   "code": "PD-001350",
+   "name": "PACLITAXEL 6 MG/ML EBEWE",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:57:40.067Z"
+  },
+  {
+   "code": "PD-001411",
+   "name": "XEFO 8 MG",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:52:34.735Z"
+  },
+  {
+   "code": "PD-001459",
+   "name": "KLACID SUSP 125 MG/5 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:50:32.177Z"
+  },
+  {
+   "code": "PD-001470",
+   "name": "ROXARDIO 20 MG TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:50:23.318Z"
+  },
+  {
+   "code": "PD-001471",
+   "name": "OMR-IGG-AM 5% - 100 ML (5 G)",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:49:57.195Z"
+  },
+  {
+   "code": "PD-001499",
+   "name": "TOLERAN 25 MG SOFT GELATIN CAP - 20 CAP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:44:35.616Z"
+  },
+  {
+   "code": "PD-001500",
+   "name": "ZINEX 250 MG",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:43:27.597Z"
+  },
+  {
+   "code": "PD-001523",
+   "name": "ASPIRIN CARDIO 100 MG-84 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:42:10.967Z"
+  },
+  {
+   "code": "PD-001565",
+   "name": "ENOXAPARIN LEDRAXEN 6000 IU (60 MG)/0.6 ML SYRINGE 10 PFS",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:35:51.407Z"
+  },
+  {
+   "code": "PD-001584",
+   "name": "VALFORJ 10/160 MG TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:34:46.271Z"
+  },
+  {
+   "code": "PD-001601",
+   "name": "CIPROCARE XR 7 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:33:20.354Z"
+  },
+  {
+   "code": "PD-001704",
+   "name": "POLYCUTAN CREAM LARGE - 30 G",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:32:31.130Z"
+  },
+  {
+   "code": "PD-001929",
+   "name": "IMURAN 50 MG 100 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:26:22.653Z"
+  },
+  {
+   "code": "PD-001957",
+   "name": "DICLO-SAMA GEL 30 G",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:26:08.356Z"
+  },
+  {
+   "code": "PD-001968",
+   "name": "BISOPRESS 10 MG",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:26:00.937Z"
+  },
+  {
+   "code": "PD-001969",
+   "name": "METRO TAB 250",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:25:09.326Z"
+  },
+  {
+   "code": "PD-001978",
+   "name": "IBUSAMA 400 MG 30 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:25:03.735Z"
+  },
+  {
+   "code": "PD-001985",
+   "name": "NEDOMET 250 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T21:22:40.193Z"
+  },
+  {
+   "code": "PD-002130",
+   "name": "XOLAIR 150 MG PREFILLED SYRINGE",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:59:19.429Z"
+  },
+  {
+   "code": "PD-002264",
+   "name": "AUGMENTIN SUSP 400 MG/70 ML",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:54:55.118Z"
+  },
+  {
+   "code": "PD-002593",
+   "name": "VULGA XR 105",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:47:36.300Z"
+  },
+  {
+   "code": "PD-002629",
+   "name": "DELAYMAX FORTE 60 MG 3 TAB",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:47:27.241Z"
+  },
+  {
+   "code": "PD-002725",
+   "name": "JEFLEX 250 MG DRY SUSP",
+   "status": "approved",
+   "reason": "",
+   "decided_at": "2026-12-26T20:47:21.669Z"
+  },
+  {
+   "code": "PD-000489",
+   "name": "QUEST 5 MG TAB 60 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/CkgemR8HgQUVt5kLP",
+   "decided_at": "2026-12-27T15:22:41.079Z"
+  },
+  {
+   "code": "PD-000928",
+   "name": "ETORIX 90 10 TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-27T15:25:51.571Z"
+  },
+  {
+   "code": "PD-001519",
+   "name": "SITAGLU 100 TAB 30 TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-27T15:26:14.463Z"
+  },
+  {
+   "code": "PD-001520",
+   "name": "ETORIX 120 10 TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-27T15:26:18.347Z"
+  },
+  {
+   "code": "PD-001531",
+   "name": "VORYN FORTE (50 G)",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-27T15:26:25.424Z"
+  },
+  {
+   "code": "PD-001534",
+   "name": "SUPRAVIR COLD SORES 2 G CREAM",
+   "status": "rejected",
+   "reason": "https://share.google/Ao8bkMxtTzNjDZYSz",
+   "decided_at": "2026-12-27T15:27:01.856Z"
+  },
+  {
+   "code": "PD-002004",
+   "name": "JEFLEX 250 SUSP 60 ML",
+   "status": "rejected",
+   "reason": "https://share.google/MMrASSTFepdJsx34y",
+   "decided_at": "2026-12-27T15:27:33.498Z"
+  },
+  {
+   "code": "PD-002335",
+   "name": "SUPRAVIR 800 TAB 35 TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-27T15:27:57.355Z"
+  },
+  {
+   "code": "PD-002532",
+   "name": "MYROX 300 MG TAB",
+   "status": "rejected",
+   "reason": "https://beitjalapharma.com/storage/2023/03/Gemini_Generated_Image_xsuotcxsuotcxsuo.png",
+   "decided_at": "2026-12-27T15:28:49.424Z"
+  },
+  {
+   "code": "PD-002579",
+   "name": "VORYN 50 G GEL",
+   "status": "rejected",
+   "reason": "https://www.facebook.com/share/p/1W6xDxtKpb/?mibextid=wwXIfr",
+   "decided_at": "2026-12-27T15:31:23.967Z"
+  },
+  {
+   "code": "PD-002614",
+   "name": "KETORAL 2% SHAMPOO 60 ML",
+   "status": "rejected",
+   "reason": "https://share.google/Ks0E5wPff9Aqguj6r",
+   "decided_at": "2026-12-27T15:32:08.968Z"
+  },
+  {
+   "code": "PD-003901",
+   "name": "MIDODRINE MORNINGSIDE 2.5 MG TABLETS",
+   "status": "rejected",
+   "reason": "https://share.google/ra5RcHKA1tomWOSQK",
+   "decided_at": "2026-12-27T15:33:55.539Z"
+  },
+  {
+   "code": "PD-000125",
+   "name": "TUSSOPHEDRINE SYRUP - NF",
+   "status": "rejected",
+   "reason": "https://share.google/toIJtOfhA0O9o6Ely",
+   "decided_at": "2026-12-27T15:35:22.997Z"
+  },
+  {
+   "code": "PD-001140",
+   "name": "ETOPOSIDE VIAL 20 MG/ML 50 ML",
+   "status": "rejected",
+   "reason": "https://share.google/xKD11gpOWmZBsxjKS",
+   "decided_at": "2026-12-27T15:37:17.435Z"
+  },
+  {
+   "code": "PD-001147",
+   "name": "CUROSURF 120 MG/1.5 ML VIAL",
+   "status": "rejected",
+   "reason": "https://share.google/IKoBw42X4vbZw7qW8",
+   "decided_at": "2026-12-27T15:39:39.966Z"
+  },
+  {
+   "code": "PD-001678",
+   "name": "CLOTHREE 200 MG",
+   "status": "rejected",
+   "reason": "https://share.google/nO2XotRPbyWwt2zpV",
+   "decided_at": "2026-12-27T15:41:35.974Z"
+  },
+  {
+   "code": "PD-002807",
+   "name": "SILDAZEN TARO SUSP FOR ORAL SPRAY",
+   "status": "rejected",
+   "reason": "https://share.google/J92Uu9eEuupzV5rMP",
+   "decided_at": "2026-12-27T15:43:04.996Z"
+  },
+  {
+   "code": "PD-001158",
+   "name": "ACAMOL TSINUN & SHAPA'AT DAY CAPLET",
+   "status": "rejected",
+   "reason": "https://share.google/uHDSqbkGwnIVlQABG",
+   "decided_at": "2026-12-27T15:44:50.742Z"
+  },
+  {
+   "code": "PD-000025",
+   "name": "ZOLEDRONIC ACID TARO 4 MG/5 ML",
+   "status": "rejected",
+   "reason": "Not by taro but may be accepted",
+   "decided_at": "2026-12-26T20:45:19.480Z"
+  },
+  {
+   "code": "PD-000993",
+   "name": "COFSPAN",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:10:22.372Z"
+  },
+  {
+   "code": "PD-001009",
+   "name": "ADCEF 300 MG 10 CAP",
+   "status": "rejected",
+   "reason": "https://share.google/RzL7zIMWTBIfaBxK7",
+   "decided_at": "2026-12-26T22:10:06.761Z"
+  },
+  {
+   "code": "PD-001035",
+   "name": "SCOBUTYL AMP",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:08:38.310Z"
+  },
+  {
+   "code": "PD-001037",
+   "name": "ROVATIN 20 MG TAB",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:08:02.861Z"
+  },
+  {
+   "code": "PD-001051",
+   "name": "PROCOR 200 MG TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-26T22:07:34.515Z"
+  },
+  {
+   "code": "PD-001069",
+   "name": "LIPONIL 40 MG TAB",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:03:55.100Z"
+  },
+  {
+   "code": "PD-001072",
+   "name": "LEVOX 750 MG TAB",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:03:46.182Z"
+  },
+  {
+   "code": "PD-001075",
+   "name": "JEFLEX 500 MG CAP",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:03:42.985Z"
+  },
+  {
+   "code": "PD-001094",
+   "name": "SORAFENIB TEVA 200 MG - 120 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/F7dGI8Wxhpyz2lzRz",
+   "decided_at": "2026-12-26T22:02:23.469Z"
+  },
+  {
+   "code": "PD-001105",
+   "name": "FAVIVIR 200 MG TAB",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T22:01:45.203Z"
+  },
+  {
+   "code": "PD-001167",
+   "name": "ACIDAL CAP 14 CAP",
+   "status": "rejected",
+   "reason": "https://share.google/DvHDGh2fRL0fxN8at",
+   "decided_at": "2026-12-26T22:00:16.948Z"
+  },
+  {
+   "code": "PD-001178",
+   "name": "GLUBEN 5 MG 100 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/eKkOoyI2ltyaDKgRt",
+   "decided_at": "2026-12-26T21:58:44.117Z"
+  },
+  {
+   "code": "PD-001262",
+   "name": "DERMACOMBIN CREAM 15 G",
+   "status": "rejected",
+   "reason": "https://share.google/6De3xjWZCggksFVYs",
+   "decided_at": "2026-12-26T21:58:13.047Z"
+  },
+  {
+   "code": "PD-001353",
+   "name": "NUWIQ 1000 IU",
+   "status": "rejected",
+   "reason": "https://share.google/jY3ltbX1ENn9REr3T",
+   "decided_at": "2026-12-26T21:57:21.472Z"
+  },
+  {
+   "code": "PD-001384",
+   "name": "SULPRIM SUSP 60 ML",
+   "status": "rejected",
+   "reason": "https://share.google/Btp5dr9GumP7WEhrS",
+   "decided_at": "2026-12-26T21:55:15.620Z"
+  },
+  {
+   "code": "PD-001485",
+   "name": "HEPARIN INJ BP 5000 UNIT/M 5 ML 25 VIAL",
+   "status": "rejected",
+   "reason": "https://share.google/SLFaqxASyHKQM4r9K",
+   "decided_at": "2026-12-26T21:48:53.321Z"
+  },
+  {
+   "code": "PD-001528",
+   "name": "AZIRO TAB 500",
+   "status": "rejected",
+   "reason": "https://share.google/isbyAj76geekCAdiG",
+   "decided_at": "2026-12-26T21:42:04.190Z"
+  },
+  {
+   "code": "PD-001535",
+   "name": "SITAGLU-MET 50/850 TAB 56 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/Co4N5ypq6pQftEUgO",
+   "decided_at": "2026-12-26T21:39:35.954Z"
+  },
+  {
+   "code": "PD-001536",
+   "name": "SITAGLU-MET 50/1000 TAB 56 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/rx28ZkBjyKrDBBtZq",
+   "decided_at": "2026-12-26T21:39:19.686Z"
+  },
+  {
+   "code": "PD-001539",
+   "name": "ROKACET PLUS CAP 24",
+   "status": "rejected",
+   "reason": "https://share.google/ZmdPS3URQsfordCy7",
+   "decided_at": "2026-12-26T21:38:28.524Z"
+  },
+  {
+   "code": "PD-001581",
+   "name": "TEVAPIRIN 100 MG 30 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/Ivuy22GvnZM28Uekk",
+   "decided_at": "2026-12-26T21:35:29.813Z"
+  },
+  {
+   "code": "PD-001592",
+   "name": "PIQRAY FCT 200 MG + 50 MG",
+   "status": "rejected",
+   "reason": "https://share.google/TYJOntc9vN8YoLtMg",
+   "decided_at": "2026-12-26T21:34:34.961Z"
+  },
+  {
+   "code": "PD-001699",
+   "name": "KLARIDEX 250 MG 14 CAP",
+   "status": "rejected",
+   "reason": "https://share.google/VqIGlegrHoytOZTA9",
+   "decided_at": "2026-12-26T21:33:11.756Z"
+  },
+  {
+   "code": "PD-001792",
+   "name": "WILATE 500 IU",
+   "status": "rejected",
+   "reason": "https://share.google/IBFppp9FJVeCuANF4",
+   "decided_at": "2026-12-26T21:32:20.428Z"
+  },
+  {
+   "code": "PD-001880",
+   "name": "MINESSE 84 FCT",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-26T21:31:41.497Z"
+  },
+  {
+   "code": "PD-001915",
+   "name": "AZENIL 200 MG/5 ML - 15 ML SUSP",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-26T21:29:01.391Z"
+  },
+  {
+   "code": "PD-001917",
+   "name": "XANAGIS 0.25",
+   "status": "rejected",
+   "reason": "https://share.google/h54noeHI2EQMZ77Kq",
+   "decided_at": "2026-12-26T21:28:45.816Z"
+  },
+  {
+   "code": "PD-001986",
+   "name": "EMESTOP 2 ML AMP",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T21:20:46.541Z"
+  },
+  {
+   "code": "PD-001995",
+   "name": "MONOCORD 20 MG 60 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/iPIfQTaN1FdB4pdNN",
+   "decided_at": "2026-12-26T21:18:25.183Z"
+  },
+  {
+   "code": "PD-002011",
+   "name": "FEBRAMOL CHILD 300 MG 6 SUPP",
+   "status": "rejected",
+   "reason": "https://share.google/7SbF43gdLCet7as80",
+   "decided_at": "2026-12-26T21:17:54.817Z"
+  },
+  {
+   "code": "PD-002014",
+   "name": "THEOTRIM 200",
+   "status": "rejected",
+   "reason": "https://ez-bear.tips/upload/save_image/10081559_507279ccb7229.jpg",
+   "decided_at": "2026-12-26T21:15:00.774Z"
+  },
+  {
+   "code": "PD-002019",
+   "name": "DERMACOMBIN OINT 5 G",
+   "status": "rejected",
+   "reason": "https://www.a-pteka.com/wp-content/uploads/2026/06/dermacombin-ointment-israel.jpg",
+   "decided_at": "2026-12-26T21:13:02.526Z"
+  },
+  {
+   "code": "PD-002055",
+   "name": "CETRISAM 10 MG TAB",
+   "status": "rejected",
+   "reason": "https://www.google.com/imgres?imgurl=https%3A%2F%2Flookaside.fbsbx.com%2Flookaside%2Fcrawler%2Fmedia%2F%3Fmedia_id%3D2374088669270946&tbnid=TVz1Z0ED4lQabM&vet=1&imgrefurl=https%3A%2F%2Fwww.facebook.com%2FSamaPharmaceuticals%2Fposts%2F%25D8%25B4%25D8%25B1%25D9%2583%25D8%25A9-%25D8%25B3%25D9%2585%25D8%25A7-%25D9%2584%25D8%25B5%25D9%2586%25D8%25A7%25D8%25B9%25D8%25A9-%25D8%25A7%25D9%2584%25D8%25A3%25D8%25AF%25D9%2588%25D9%258A%25D8%25A9-%25D8%25AE%25D9%2584%25D8%25A7%25D9%2584-%25D8%25A7%25D9%2584%25D9%258A%25D9%2588%25D9%2585-%25D8%25A7%25D9%2584%25D8%25B7%25D8%25A8%25D9%258A-%25D8%25A7%25D9%2584%25D8%25B0%25D9%258A-%25D8%25B9%25D9%2582%25D8%25AF-%25D9%2581%25D9%258A-%25D9%2585%25D8%25B3%25D8%25AA%25D9%2588%25D8%25B5%25D9%2581-%25D8%25A7%25D9%2584%25D8%25AD%25D9%2583%25D9%258A%25D9%2585-%25D8%25A7%25D9%2584%25D8%25B7%25D8%25A8%25D9%258A-%25D9%2586%25D8%25A7%25D8%25A8%25D9%2584%25D8%25B3-%25D9%25A1%2F2374089279270885%2F&docid=lg0keY7ZNrQLGM&w=1317&h=640&hl=en-us&source=sh%2Fx%2Fim%2Fm5%2F3&kgs=81393801d4d4a51b&shem=epsd1%2Cnisbtsa2%2Cnisbtsal%2Crimspwouoe\nمع قص",
+   "decided_at": "2026-12-26T21:01:20.743Z"
+  },
+  {
+   "code": "PD-002204",
+   "name": "DEPO MEDROL 40 MG/ML 5 ML",
+   "status": "rejected",
+   "reason": "https://rafpharmacy.com/ar/products/depo-medrol-40mg-ampule",
+   "decided_at": "2026-12-26T20:59:10.203Z"
+  },
+  {
+   "code": "PD-002222",
+   "name": "AGISPOR SOL",
+   "status": "rejected",
+   "reason": "دقة واطية\nhttps://pilula.co.il/image/cache/catalog/product/20197-1100x1100.jpg",
+   "decided_at": "2026-12-26T20:56:26.386Z"
+  },
+  {
+   "code": "PD-002448",
+   "name": "SITAGLU-MET 50/500 TAB 56 TAB",
+   "status": "rejected",
+   "reason": "صورة منتج تاني",
+   "decided_at": "2026-12-26T20:54:48.809Z"
+  },
+  {
+   "code": "PD-002553",
+   "name": "JUVESTA 100 MG TAB",
+   "status": "rejected",
+   "reason": "بدها قص",
+   "decided_at": "2026-12-26T20:50:16.410Z"
+  },
+  {
+   "code": "PD-002567",
+   "name": "VALZAN 80 TAB 30 TAB",
+   "status": "rejected",
+   "reason": "https://share.google/2kbyxrq9kPhV3T9nU",
+   "decided_at": "2026-12-26T20:49:33.046Z"
+  },
+  {
+   "code": "PD-002728",
+   "name": "FLOXIN-HC OTIC DROPS",
+   "status": "rejected",
+   "reason": "بدها إعادة قص",
+   "decided_at": "2026-12-26T20:47:12.798Z"
+  }
+ ]
+}

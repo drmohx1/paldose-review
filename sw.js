@@ -1,5 +1,5 @@
 /* PALDOSE review PWA — service worker */
-const SHELL = 'pdr-shell-v21';
+const SHELL = 'pdr-shell-v22';
 const IMGS  = 'pdr-imgs-v1';
 const ASSETS = ['./', './index.html', './app.js?v=40', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './pending.json'];
