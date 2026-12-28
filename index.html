@@ -584,7 +584,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.6';
+const APP_VERSION = '2.16.7';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -746,13 +746,17 @@ function undo(){
 function isNewApproved(it){
   return !!SVC[it.c];
 }
+// a verdict is "settled" once it is a finished decision; only a saved crop that was never
+// confirmed with «اعتماد الحكم» keeps a code in the middle tier.
+const SETTLED = { approved:1, rejected:1, alt:1, watermark:1, bg:1 };
+function tierOf(code){
+  const sv = SVC[code];
+  if (!sv) return 'unsorted';
+  return SETTLED[sv.k] ? 'approved' : 'pending';
+}
 function tierOk(it){
   if (!UI.tier || UI.tier === 'all') return true;
-  const sv = SVC[it.c];
-  const ap = !!(sv && sv.k === 'approved');
-  if (UI.tier === 'approved') return ap;
-  if (UI.tier === 'pending') return !!(sv && sv.k !== 'approved');
-  return !sv;                       // 'unsorted' = no verdict document at all
+  return tierOf(it.c) === UI.tier;
 }
 function matches(it, f){
   if (!tierOk(it)) return false;
@@ -784,13 +788,15 @@ function counts(){
   }
   // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
   // headline numbers come from confirmed server documents only
+  c.settled = 0; c.waiting = 0;
   for (const code in SVC){
     const k = SVC[code] && SVC[code].k;
     if (k) c[k] = (c[k] || 0) + 1;
     c.judged++;
+    if (SETTLED[k]) c.settled++; else c.waiting++;
   }
   c.unsorted = c.all - c.judged;
-  c.pending = c.judged - c.approved;
+  c.pending = c.waiting;
   c.approvedOld = 0;
   return c;
 }
@@ -825,8 +831,8 @@ function renderCounts(){
       b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
       tb.appendChild(b);
     };
-    mk('approved','ok','معتمد حكمه',c.approved);
-    mk('pending','pend','بانتظار اعتماد الحكم',c.pending);
+    mk('approved','ok','معتمد حكمه',c.settled);
+    mk('pending','pend','بانتظار اعتماد الحكم',c.waiting);
     mk('unsorted','uns','غير مصنف',c.unsorted);
   }
   const box = $('#counts'); box.innerHTML = '';
