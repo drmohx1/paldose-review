@@ -453,7 +453,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.9.3';
+const APP_VERSION = '2.9.4';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1483,10 +1483,8 @@ function wire(){
     const before = pos();
     CROPING = null;
     decide(code, 'crop', { crop, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
-    const stillThere = ORDER.includes(code);
-    const nextCode = (UI.f === 'all' || UI.f === 'noimg') ? (ORDER[before+1] || null) : (rebuild(code), ORDER[before] || null);
-    if (nextCode) UI.code = nextCode;
-    render(); toast('قص وضبط أبعاد · ' + code, true);
+    UI.code = code;
+    render(); toast('انحفظ القص · شوف المعاينة قبل/بعد', true);
   };
   $('#rotRange').oninput = (e)=>{
     if (!CROPING) return;
