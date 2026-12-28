@@ -238,6 +238,12 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(46,163,106,.35);background:rgba(46,163,106,.08);
   color:#c8ffe4;font-size:12px;font-weight:700}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
+.todocount.pend{cursor:pointer;border-color:rgba(240,180,60,.45);background:rgba(240,180,60,.10)}
+.todocount.pend b{color:#ffcf6b}
+.cnt.c-pend{background:rgba(240,180,60,.12);border-color:rgba(240,180,60,.4)}
+.cnt.c-pend.on{background:#e0a53c;color:#1a1200;border-color:transparent}
+.cnt.c-pend b{color:#ffcf6b}
+.cnt.c-pend.on b{color:#1a1200}
 .flipbtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.08);
   color:#cfe0ff;font-size:12px;font-weight:700}
 .flipbtn.on{background:#4c7dff;color:#06121f;border-color:transparent}
@@ -313,6 +319,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 
   <aside class="side">
   <div class="todocount" id="todoCount"><b>—</b><i>لسا بدها مراجعة</i></div>
+  <div class="todocount pend" id="pendCount"><b>—</b><i>بانتظار اعتماد الحكم</i></div>
   <div class="counts" id="counts"></div>
   <div class="byline" id="byLine">—</div>
 
@@ -498,7 +505,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.13.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -655,6 +662,7 @@ function undo(){
 function matches(it, f){
   if (f === 'all') return true;
   if (f === 'noimg') return !it.u;
+  if (f === 'pending'){ const pv = V[it.c]; return !!(pv && pv.k === 'crop' && pv.crop); }
   if (f === 'none') return !eff(it.c) && !claimedByOther(it.c);
   const e = eff(it.c);
   return !!e && e.k === f;
@@ -672,9 +680,11 @@ function rebuild(keep){
 }
 function pos(){ return UI.code ? ORDER.indexOf(UI.code) : -1; }
 function counts(){
-  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0 };
+  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0 };
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
+    const pv = V[it.c];
+    if (pv && pv.k === 'crop' && pv.crop) c.pending++;
     const e = eff(it.c);
     if (!e){ if (!claimedByOther(it.c)) c.none++; } else c[e.k]++;
   }
@@ -686,7 +696,8 @@ function renderCounts(){
   const c = counts();
   const defs = [
     ['all','الكل',c.all,''],
-    ['approved','معتمد ١٠٠٪',c.approved,'c-ok'],
+    ['approved','حكمه معتمد',c.approved,'c-ok'],
+    ['pending','بانتظار اعتماد الحكم',c.pending,'c-pend'],
     ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
     ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
     ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
@@ -703,6 +714,14 @@ function renderCounts(){
   }
   const tc = document.getElementById('todoCount');
   if (tc) tc.querySelector('b').textContent = num(c.none);
+  const pc = document.getElementById('pendCount');
+  if (pc){
+    pc.querySelector('b').textContent = num(c.pending);
+    if (!pc.dataset.wired){
+      pc.dataset.wired = '1';
+      pc.onclick = ()=>{ UI.f = 'pending'; UI.code = null; rebuild(); saveUI(); render(); };
+    }
+  }
   const box = $('#counts'); box.innerHTML = '';
   defs.forEach(([f,label,n,cls])=>{
     const b = el('button','cnt '+cls+(UI.f===f?' on':''),'<b>'+num(n)+'</b><i>'+label+'</i>');
