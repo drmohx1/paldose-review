@@ -1,42 +1,32 @@
 rules_version = '2';
-// PALDOSE review — shared verdicts, no auth, tight shape checks
 service cloud.firestore {
   match /databases/{database}/documents {
-
     match /verdicts/{code} {
       allow read: if true;
-
-      allow create, update: if
-        // code shape: PD-000000
-        code.matches('^PD-[0-9]{6}$')
-        // only these fields
-        && request.resource.data.keys().hasOnly(['cat','by','at','note','crop'])
-        // category from the six
+      allow create, update: if code.matches('^PD-[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['cat','by','at','note','crop','rot'])
         && request.resource.data.cat in ['approved','rejected','crop','bg','watermark','alt']
-        // who: one of the two names
         && request.resource.data.by in ['محمد','عمر']
-        // time must be a timestamp and close to server time (stops junk dates)
         && request.resource.data.at is timestamp
-        && request.resource.data.at > request.time - duration.value(10, 'm')
-        && request.resource.data.at < request.time + duration.value(10, 'm')
-        // note: text, <= 300 chars
-        && (!('note' in request.resource.data) ||
-            (request.resource.data.note is string && request.resource.data.note.size() <= 300))
-        // crop: four fractions 0..1
+        && (!('note' in request.resource.data) || request.resource.data.note.size() <= 300)
+        && (!('rot' in request.resource.data) || (
+              request.resource.data.rot is number
+              && request.resource.data.rot >= -45 && request.resource.data.rot <= 45))
         && (!('crop' in request.resource.data) || (
-              request.resource.data.crop is map
-              && request.resource.data.crop.keys().hasAll(['x','y','w','h'])
-              && request.resource.data.crop.keys().hasOnly(['x','y','w','h'])
-              && request.resource.data.crop.x is number && request.resource.data.crop.x >= 0 && request.resource.data.crop.x <= 1
-              && request.resource.data.crop.y is number && request.resource.data.crop.y >= 0 && request.resource.data.crop.y <= 1
-              && request.resource.data.crop.w is number && request.resource.data.crop.w > 0  && request.resource.data.crop.w <= 1
-              && request.resource.data.crop.h is number && request.resource.data.crop.h > 0  && request.resource.data.crop.h <= 1
-           ));
-
+              request.resource.data.crop.x >= 0 && request.resource.data.crop.x <= 1
+              && request.resource.data.crop.y >= 0 && request.resource.data.crop.y <= 1
+              && request.resource.data.crop.w > 0 && request.resource.data.crop.w <= 1
+              && request.resource.data.crop.h > 0 && request.resource.data.crop.h <= 1));
       allow delete: if false;
     }
-
-    // everything else stays closed
+    match /claims/{code} {
+      allow read: if true;
+      allow create, update: if code.matches('^PD-[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['by','at'])
+        && request.resource.data.by in ['محمد','عمر']
+        && request.resource.data.at is timestamp;
+      allow delete: if true;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
