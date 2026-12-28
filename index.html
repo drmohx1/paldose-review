@@ -206,6 +206,13 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
 .sheet-wrap.open{display:block}
 .sheet-wrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
+#sheetCropOk .sheet{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
+  width:min(92vw,420px);max-height:none;border-radius:20px;border:1px solid var(--line);padding:18px 18px 20px;
+  animation:pop .18s ease-out;z-index:61}
+.cropok h3{font-size:18px;margin:2px 0 6px}
+.cropok .lead{font-size:13px;line-height:1.65;margin:0 0 14px}
+.cropokbtns{display:flex;flex-direction:column;gap:9px}
+.cropokbtns .btn{height:50px;font-size:14.5px}
 #sheetName .sheet{position:absolute;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
   width:min(92vw,400px);max-height:none;border-radius:20px;border:1px solid var(--line);padding:16px 18px 18px;
   animation:pop .18s ease-out}
@@ -551,6 +558,19 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   </div>
 </div>
 
+<div class="sheet-wrap" id="sheetCropOk">
+  <div class="scrim"></div>
+  <div class="sheet cropok">
+    <div class="grip"></div>
+    <h3>القص نهائي؟</h3>
+    <p class="lead">إذا اعتمدت، بتنحفظ الصورة بالقص الجديد وبتصير «معتمد حكمه» — وبعدها بتنشر على بالدوز.</p>
+    <div class="cropokbtns">
+      <button class="btn primary" id="cropOkYes">نعم — اعتمدها</button>
+      <button class="btn" id="cropOkNo">لأ — رجّعني للقص</button>
+    </div>
+  </div>
+</div>
+
 <div class="zoom" id="zoom">
   <button class="close" id="zoomClose">✕</button>
   <img id="zoomImg" alt="">
@@ -560,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.2';
+const APP_VERSION = '2.15.3';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -935,6 +955,40 @@ function renderBA(it, editing){
     if (UI.code !== it.c) return;
     after.style.backgroundImage = 'url("' + r.canvas.toDataURL('image/jpeg', 0.9) + '")';
   }).catch(()=>{});
+}
+/* ---------- crop confirm modal ---------- */
+let CROPOK = null;   // code waiting for the "is the crop final?" answer
+function openCropOk(code){
+  CROPOK = code;
+  const w = document.getElementById('sheetCropOk');
+  if (w) w.classList.add('open');
+}
+function closeCropOk(){
+  const w = document.getElementById('sheetCropOk');
+  if (w) w.classList.remove('open');
+  CROPOK = null;
+}
+function approveCropAndNext(){
+  const code = CROPOK;
+  closeCropOk();
+  if (!code || !V[code]) return;
+  const it = BYCODE.get(code);
+  const v = V[code];
+  const before = ORDER.indexOf(code);
+  CROPING = null;
+  decide(code, 'approved', { crop: v.crop, rot: v.rot, mode: v.mode });
+  renderCounts();
+  let nextCode = null;
+  if (UI.f === 'all' || UI.f === 'noimg'){
+    nextCode = ORDER[before + 1] || null;
+  } else {
+    rebuild(code);
+    nextCode = ORDER[before] || ORDER[ORDER.length - 1] || null;
+  }
+  if (nextCode) UI.code = nextCode;
+  saveUI();
+  render();
+  toast('اعتمدنا ' + code + ' بقصّه', true);
 }
 function pick(k){
   const it = UI.code ? BYCODE.get(UI.code) : null;
@@ -1879,7 +1933,8 @@ function wire(){
     if (FLIP_V) cropDoc.flipV = true;
     decide(code, 'crop', { crop: cropDoc, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
     UI.code = code;
-    render(); toast('انحفظ القص · شوف المعاينة قبل/بعد', true);
+    render();
+    openCropOk(code);   // one confirmation per crop save
   };
   $('#cropFlipH').onclick = ()=>{
     if (!CROPING) return;
@@ -1929,6 +1984,16 @@ function wire(){
     render(); toast('اعتمدت ' + code + ' بعد التعديلات', true);
   };
   $('#baLater').onclick = ()=>{ toast('تمام — ضل «قيد التعديل» لحد ما تعتمدها', false); };
+  const cokY = document.getElementById('cropOkYes');
+  if (cokY) cokY.onclick = ()=> approveCropAndNext();
+  const cokN = document.getElementById('cropOkNo');
+  if (cokN) cokN.onclick = ()=>{
+    const code = CROPOK;
+    closeCropOk();
+    if (code){ UI.code = code; openCrop(code); }
+  };
+  const cokW = document.getElementById('sheetCropOk');
+  if (cokW) cokW.querySelector('.scrim').onclick = ()=>{ const code = CROPOK; closeCropOk(); if (code) openCrop(code); };
   $('#baEdit').onclick = ()=>{ if (UI.code) openCrop(UI.code); };
   $('#baClear').onclick = ()=>{
     const code = UI.code; if (!code || !V[code]) return;
