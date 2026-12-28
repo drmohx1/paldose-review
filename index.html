@@ -114,6 +114,28 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .szbtn{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
   color:var(--tx2);font-size:10.5px;font-weight:700}
 .szbtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
+.revhead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.revtitle{font-size:12.5px;font-weight:800;color:var(--tx2)}
+.revtitle b{color:#7ef0bd;font-variant-numeric:tabular-nums}
+.revhead .btn{margin-inline-start:auto}
+.revfilters{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.revfilters select,.revfilters input{height:32px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--tx);font-size:11.5px;font-weight:700;padding:0 8px;flex:1;min-width:96px}
+.revlist{display:flex;flex-direction:column;gap:7px}
+.revrow{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);cursor:pointer}
+.revrow:active{background:rgba(255,255,255,.06)}
+.revthumb{width:44px;height:44px;border-radius:10px;background:#f1f5f9;border:1px solid #e2e8f0;
+  background-position:center;background-size:contain;background-repeat:no-repeat;flex:none}
+.revmid{flex:1;min-width:0}
+.revcode{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--tx2);letter-spacing:.3px}
+.revname{font-size:12px;font-weight:800;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.revnote{font-size:10.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.revcat{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.revcat.v-ok{background:rgba(46,163,106,.16);color:#7ef0bd;border:1px solid rgba(46,163,106,.45)}
+.revcat.v-no{background:rgba(233,90,90,.16);color:#ffb3b3;border:1px solid rgba(233,90,90,.45)}
+.revcat.v-crop,.revcat.v-bg,.revcat.v-wm,.revcat.v-alt{background:rgba(240,180,60,.14);color:#ffcf6b;border:1px solid rgba(240,180,60,.4)}
+.revwho{font-size:10px;color:var(--tx3);margin-top:1px}
 .frame img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;object-position:center;display:block;opacity:0;transition:opacity .25s}
 .frame img.ready{opacity:1}
@@ -324,6 +346,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       <p id="srcLine">عم نحمّل البيانات…</p>
       <p class="verchip" id="verChip">v—</p>
     </div>
+    <button class="icon-btn" id="btnReview" title="مراجعة الأحكام">☑</button>
     <button class="icon-btn" id="btnView" title="قائمة / بطاقة">▦</button>
     <button class="icon-btn" id="btnMenu" title="القائمة">☰</button>
   </header>
@@ -441,6 +464,27 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     </div>
   </div>
 
+  <div id="reviewView" hidden>
+    <div class="revhead">
+      <span class="revtitle">مراجعة الأحكام · <b id="revCount">0</b></span>
+      <button class="btn sm" id="revBack">رجوع للفرز ←</button>
+    </div>
+    <div class="revfilters">
+      <select id="revWho"><option value="">الكل (محمد + عمر)</option><option value="محمد">محمد</option><option value="عمر">عمر</option></select>
+      <select id="revCat">
+        <option value="">كل التصنيفات</option>
+        <option value="approved">معتمد ١٠٠٪</option>
+        <option value="rejected">مرفوض ١٠٠٪</option>
+        <option value="crop">قص وضبط أبعاد</option>
+        <option value="bg">تعديل لون الخلفية</option>
+        <option value="watermark">علامة مائية</option>
+        <option value="alt">بحث عن بديل</option>
+      </select>
+      <input id="revQ" type="search" placeholder="بحث بالكود أو الاسم…">
+    </div>
+    <div class="revlist" id="revList"></div>
+  </div>
+
   <div id="gridView" hidden>
     <div class="grid" id="grid"></div>
     <button class="loadmore" id="loadMore">حمّل المزيد</button>
@@ -516,7 +560,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.14.1';
+const APP_VERSION = '2.15.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1228,9 +1272,14 @@ function renderGrid(reset){
 function render(){
   renderCounts();
   const c = counts();
+  const rv = document.getElementById('reviewView');
+  if (rv) rv.hidden = UI.view !== 'review';
   if (UI.view === 'grid'){
     $('#cardView').hidden = true; $('#gridView').hidden = false;
     renderGrid(true);
+  } else if (UI.view === 'review'){
+    $('#cardView').hidden = true; $('#gridView').hidden = true;
+    renderReview();
   } else {
     $('#cardView').hidden = false; $('#gridView').hidden = true;
     renderCard();
@@ -1238,7 +1287,55 @@ function render(){
   const p = pos();
   $('#foot').innerHTML = (p>=0 ? num(p+1)+' / '+num(ORDER.length)+' · ' : '') +
     num(c.approved)+' معتمد · '+num(c.rejected)+' مرفوض · '+num(c.none)+' بدون فرز · نسخة '+APP_VERSION;}
-function saveUI(){ lsSet(LS.ui, {f:UI.f, code:UI.code, view:UI.view}); }
+function saveUI(){ lsSet(LS.ui, {f:UI.f, code:UI.code, view:UI.view, tier:UI.tier}); }
+
+/* ---------- review screen ---------- */
+const REV = { who:'', cat:'', q:'' };
+function revVerdictLabel(k){ return KLABEL[k] || k; }
+function renderReview(){
+  const box = document.getElementById('revList'); if (!box) return;
+  const rows = [];
+  for (const code in V){
+    const v = V[code]; if (!v) continue;
+    if (REV.who && (v.by || '') !== REV.who) continue;
+    if (REV.cat && v.k !== REV.cat) continue;
+    if (REV.q){
+      const it = BYCODE.get(code) || {};
+      const hay = (code + ' ' + (it.n || '') + ' ' + (it.co || '')).toLowerCase();
+      if (hay.indexOf(REV.q.toLowerCase()) < 0) continue;
+    }
+    rows.push([code, v]);
+  }
+  rows.sort(function (a, b) { return (b[1].t || 0) - (a[1].t || 0); });
+  const cnt = document.getElementById('revCount');
+  if (cnt) cnt.textContent = num(rows.length);
+  const LIM = 300;
+  box.innerHTML = rows.slice(0, LIM).map(function (r) {
+    const code = r[0], v = r[1], it = BYCODE.get(code) || {};
+    const cls = KCLS[v.k] || '';
+    const thumb = it.u ? ('style="background-image:url(\'' + THUMB_BASE + code + '.jpg\')"') : '';
+    const cropTag = v.crop ? ' · مقصوص' : '';
+    return '<div class="revrow" data-code="' + code + '">' +
+      '<div class="revthumb" ' + thumb + '></div>' +
+      '<div class="revmid">' +
+        '<div class="revcode">' + code + '</div>' +
+        '<div class="revname">' + esc(it.n || '—') + '</div>' +
+        '<div class="revnote">' + (v.note ? esc(v.note) : (v.crop ? 'فيه قص محفوظ' : 'بلا ملاحظة')) + cropTag + '</div>' +
+      '</div>' +
+      '<div class="revcat ' + cls + '">' + revVerdictLabel(v.k) + '</div>' +
+      '<div class="revwho">' + esc(v.by || '—') + '</div>' +
+    '</div>';
+  }).join('') + (rows.length > LIM ? '<div class="empty-list">أول ' + LIM + ' من ' + num(rows.length) + ' — ضيّق الفلتر.</div>' : '') +
+  (!rows.length ? '<div class="empty-list">ما في أحكام بهذا الفلتر.</div>' : '');
+  box.querySelectorAll('.revrow').forEach(function (row) {
+    row.onclick = function () {
+      const code = row.dataset.code;
+      UI.code = code; UI.view = 'card'; saveUI();
+      if (!ORDER.includes(code)) { UI.f = 'all'; UI.tier = ''; }
+      rebuild(code); UI.code = code; render();
+    };
+  });
+}
 function setView(v){ UI.view = v; $('#btnView').classList.toggle('on', v==='grid'); saveUI(); render(); }
 
 /* ---------- toast ---------- */
@@ -1702,6 +1799,16 @@ function wire(){
   try { const sz = localStorage.getItem('prv.sz'); SZ = SIZES.indexOf(sz) >= 0 ? sz : 'big'; } catch(e){ SZ = 'big'; }
   applySize();
   $('#btnView').onclick = ()=> setView(UI.view === 'grid' ? 'card' : 'grid');
+  const br = document.getElementById('btnReview');
+  if (br) br.onclick = ()=> setView(UI.view === 'review' ? 'card' : 'review');
+  const rbk = document.getElementById('revBack');
+  if (rbk) rbk.onclick = ()=> setView('card');
+  const rw = document.getElementById('revWho');
+  if (rw) rw.onchange = ()=>{ REV.who = rw.value; renderReview(); };
+  const rc = document.getElementById('revCat');
+  if (rc) rc.onchange = ()=>{ REV.cat = rc.value; renderReview(); };
+  const rq = document.getElementById('revQ');
+  if (rq) rq.oninput = ()=>{ REV.q = rq.value; clearTimeout(REV.tm); REV.tm = setTimeout(renderReview, 200); };
   $('#btnMenu').onclick = ()=>{ $('#sheetMenu').classList.add('open'); paintStats(); };
   $('#btnCloseMenu').onclick = ()=> $('#sheetMenu').classList.remove('open');
   document.querySelectorAll('.scrim').forEach(s=>s.onclick=()=>s.parentElement.classList.remove('open'));
