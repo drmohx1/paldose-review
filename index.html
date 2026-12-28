@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.5';
+const APP_VERSION = '2.15.6';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1892,9 +1892,10 @@ function wire(){
     if (!it.u){ toast('هذا الكود بلا صورة — حكمه «بحث عن بديل» بس', false); return; }
     const v = V[code];
     const already = !!(v && v.k === 'approved');
+    const crop = v && v.crop;
+    if (!already && crop){ openCropOk(code); return; }   // «القص نهائي؟» decides the publish
     if (!already){
-      const crop = v && v.crop;
-      decide(code, 'approved', crop ? { crop: crop, rot: v.rot, mode: v.mode } : null);
+      decide(code, 'approved', null);
       renderCounts();
     }
     let nextCode = null;
@@ -1956,8 +1957,7 @@ function wire(){
     if (FLIP_V) cropDoc.flipV = true;
     decide(code, 'crop', { crop: cropDoc, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
     UI.code = code;
-    render();
-    openCropOk(code);   // one confirmation per crop save
+    render(); toast('انحفظ القص · اعتمده بزر «اعتماد الحكم»', true);
   };
   $('#cropFlipH').onclick = ()=>{
     if (!CROPING) return;
@@ -2010,13 +2010,9 @@ function wire(){
   const cokY = document.getElementById('cropOkYes');
   if (cokY) cokY.onclick = ()=> approveCropAndNext();
   const cokN = document.getElementById('cropOkNo');
-  if (cokN) cokN.onclick = ()=>{
-    const code = CROPOK;
-    closeCropOk();
-    if (code){ UI.code = code; openCrop(code); }
-  };
+  if (cokN) cokN.onclick = ()=>{ closeCropOk(); toast('تمام — القص محفوظ وضل «قيد التعديل»', false); };
   const cokW = document.getElementById('sheetCropOk');
-  if (cokW) cokW.querySelector('.scrim').onclick = ()=>{ const code = CROPOK; closeCropOk(); if (code) openCrop(code); };
+  if (cokW) cokW.querySelector('.scrim').onclick = ()=>{ closeCropOk(); };
   $('#baEdit').onclick = ()=>{ if (UI.code) openCrop(UI.code); };
   $('#baClear').onclick = ()=>{
     const code = UI.code; if (!code || !V[code]) return;
