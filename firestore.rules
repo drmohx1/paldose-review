@@ -17,7 +17,7 @@ service cloud.firestore {
               && request.resource.data.crop.y >= 0 && request.resource.data.crop.y <= 1
               && request.resource.data.crop.w > 0 && request.resource.data.crop.w <= 1
               && request.resource.data.crop.h > 0 && request.resource.data.crop.h <= 1));
-      allow delete: if false;
+      allow delete: if true;
     }
     match /claims/{code} {
       allow read: if true;
