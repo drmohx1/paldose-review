@@ -47,6 +47,13 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .icon-btn.on{background:rgba(46,163,106,.2);border-color:rgba(46,163,106,.5);color:#c8ffe4}
 
 /* counters */
+.ba{display:flex;gap:10px;align-items:center;margin:0 0 8px;padding:8px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.ba[hidden]{display:none}
+.bacell{display:flex;flex-direction:column;gap:4px;align-items:center}
+.balbl{font-size:10px;color:var(--tx3);font-weight:700}
+.baimg{width:64px;height:64px;border-radius:10px;background:#fff center/contain no-repeat;border:1px solid var(--line)}
+.babtns{display:flex;flex-direction:column;gap:6px;margin-inline-start:auto}
 .byline{font-size:12px;color:var(--tx2);font-weight:700;margin:0 2px 8px;font-variant-numeric:tabular-nums}
 .byline b{color:#7ef0bd}
 .todocount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;padding:10px 12px;border-radius:14px;
@@ -332,6 +339,14 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       </div>
     </section>
 
+    <div class="ba" id="baStrip" hidden>
+      <div class="bacell"><span class="balbl">قبل</span><div class="baimg" id="baBefore"></div></div>
+      <div class="bacell"><span class="balbl">بعد</span><div class="baimg" id="baAfter"></div></div>
+      <div class="babtns">
+        <button class="btn sm" id="baEdit">تعديل القص</button>
+        <button class="btn sm" id="baClear">رجّع للأصل</button>
+      </div>
+    </div>
     <div class="vb" id="vb"></div>
     <div class="vnote" id="vnote" hidden></div>
 
@@ -438,7 +453,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.8.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -689,6 +704,7 @@ function renderCard(){
   const editing = CROPING && CROPING.code === it.c;
   if (editing){ paintCropBox(); }
   else if (savedCrop && it.u){ applyCropPreview(it.u, savedCrop, V[it.c]); }
+  renderBA(it, editing);
   $('#cropctl').classList.toggle('on', !!editing);
   if (editing){
     const rs = $('#rotRange'); if (rs) rs.value = CROPING.rot || 0;
@@ -739,6 +755,19 @@ function renderCard(){
   preloadAround(pos());
 }
 
+function renderBA(it, editing){
+  const st = $('#baStrip'); if (!st) return;
+  const v = V[it.c];
+  if (!v || !v.crop || !it.u || editing){ st.hidden = true; return; }
+  st.hidden = false;
+  $('#baBefore').style.backgroundImage = 'url("' + (THUMB_BASE + it.c + '.jpg') + '")';
+  const after = $('#baAfter');
+  after.style.backgroundImage = '';
+  buildProcessed(it.u, v.crop, v.rot || 0, v.mode || 'plain').then(r=>{
+    if (UI.code !== it.c) return;
+    after.style.backgroundImage = 'url("' + r.canvas.toDataURL('image/jpeg', 0.9) + '")';
+  }).catch(()=>{});
+}
 function pick(k){
   const it = UI.code ? BYCODE.get(UI.code) : null;
   if (!it) return;
@@ -1410,6 +1439,12 @@ function wire(){
   });
   $('#cropReset').onclick = ()=>{ if (CROPING){ CROPING = Object.assign({}, CROPING, {x:0,y:0,w:1,h:1}); paintCropBox(); } };
   $('#cropCancel').onclick = ()=> closeCrop();
+  $('#baEdit').onclick = ()=>{ if (UI.code) openCrop(UI.code); };
+  $('#baClear').onclick = ()=>{
+    const code = UI.code; if (!code || !V[code]) return;
+    delete V[code].crop; delete V[code].rot; delete V[code].mode;
+    saveVerdicts(); queueWrite(code); render(); toast('رجع للأصل · ' + code, true);
+  };
   $('#cropbox').addEventListener('pointerdown', e=>{
     const h = e.target.closest('.h');
     startCropDrag(e, h ? (h.classList.contains('nw')?'nw':h.classList.contains('ne')?'ne':h.classList.contains('sw')?'sw':'se') : 'move');
