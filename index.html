@@ -192,6 +192,41 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:18px;display:grid;place-items:center}
 .foot{text-align:center;font-size:11px;color:var(--tx3);margin-top:14px;line-height:1.6}
 @media (min-width:520px){ .vb{grid-template-columns:repeat(3,1fr)} .vbtn.wide{grid-column:auto} }
+/* note + crop + desktop */
+.notewrap{margin:0 0 10px}
+.notewrap textarea{width:100%;min-height:50px;max-height:120px;resize:vertical;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;outline:none}
+.notewrap textarea:focus{border-color:rgba(46,163,106,.55);background:rgba(46,163,106,.06)}
+.cropctl{display:none;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:12px;
+  background:rgba(46,163,106,.08);border:1px solid rgba(46,163,106,.35);font-size:11.5px;color:#c8ffe4}
+.cropctl.on{display:flex}
+.cropctl #cropread{flex:1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.cropctl .btn{height:34px;font-size:12px;border-radius:9px;padding:0 10px}
+.cropbox{position:absolute;border:2px dashed #3ddc97;box-shadow:0 0 0 9999px rgba(0,0,0,.5);touch-action:none;cursor:move;z-index:4}
+.cropbox .h{position:absolute;width:18px;height:18px;border-radius:50%;background:#3ddc97;border:2px solid #0f172a;touch-action:none}
+.cropbox .h.nw{left:-9px;top:-9px;cursor:nwse-resize}
+.cropbox .h.ne{right:-9px;top:-9px;cursor:nesw-resize}
+.cropbox .h.sw{left:-9px;bottom:-9px;cursor:nesw-resize}
+.cropbox .h.se{right:-9px;bottom:-9px;cursor:nwse-resize}
+.cropview{position:absolute;inset:5.6px;background-repeat:no-repeat;border-radius:10px;display:none}
+.keys{display:none}
+@media (min-width:1024px){
+  .app{max-width:1180px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"hdr hdr" "side main";gap:16px 20px;align-items:start}
+  .hdr{grid-area:hdr}
+  .side{grid-area:side;position:sticky;top:14px}
+  .main{grid-area:main;min-width:0}
+  .counts{flex-wrap:wrap;overflow:visible;padding-bottom:4px}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"head head" "frame info";gap:14px 18px}
+  .cardhead{grid-area:head;margin-bottom:0}
+  .stage .frame{grid-area:frame;width:100%;max-width:none}
+  .stage .cinfo{grid-area:info;margin:0}
+  .vb{grid-template-columns:repeat(3,1fr)}
+  .keys{display:block;margin-top:10px;font-size:11px;color:var(--tx3);line-height:1.8}
+}
+@media (min-width:1440px){
+  .app{max-width:1340px;grid-template-columns:320px minmax(0,1fr)}
+  .stage{grid-template-columns:minmax(0,1fr) 360px}
+}
 </style>
 </head>
 <body>
@@ -206,6 +241,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     <button class="icon-btn" id="btnMenu" title="القائمة">☰</button>
   </header>
 
+  <aside class="side">
   <div class="counts" id="counts"></div>
 
   <div class="search" id="searchWrap">
@@ -213,6 +249,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     <input id="q" type="search" placeholder="ابحث بالاسم أو الكود…" autocomplete="off" spellcheck="false">
     <button class="ic l" id="qClear" title="مسح">✕</button>
   </div>
+  <div class="keys" id="keys">١–٦ تصنيف · ← → تنقّل · Enter التالي · Esc تراجع</div>
+  </aside>
+
+  <main class="main">
 
   <div id="cardView">
     <section class="stage" id="stage">
@@ -223,6 +263,8 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       </div>
       <div class="frame" id="frame">
         <img id="pic" alt="">
+        <div class="cropview" id="cropview"></div>
+        <div class="cropbox" id="cropbox" hidden><span class="h nw"></span><span class="h ne"></span><span class="h sw"></span><span class="h se"></span></div>
         <div class="ph" id="ph" hidden>
           <div class="ico">▢</div>
           <b>بدون صورة — بدها بديل</b>
@@ -241,6 +283,17 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     <div class="vb" id="vb"></div>
     <div class="vnote" id="vnote" hidden></div>
 
+    <div class="cropctl" id="cropctl">
+      <span id="cropread">—</span>
+      <button class="btn sm" id="cropReset">صفّر</button>
+      <button class="btn sm primary" id="cropSave">احفظ القص</button>
+      <button class="btn sm" id="cropCancel">إلغاء</button>
+    </div>
+
+    <div class="notewrap">
+      <textarea id="note" rows="2" placeholder="ملاحظة (اختياري) — بتنحفظ مع الحكم وبتطلع بالتصدير وبتشوفها عمر"></textarea>
+    </div>
+
     <div class="nav">
       <button id="btnPrev">→ السابق</button>
       <button id="btnNext">التالي ←</button>
@@ -255,6 +308,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   </div>
 
   <div class="foot" id="foot">—</div>
+  </main>
 </div>
 
 <div class="sheet-wrap" id="sheetMenu">
@@ -296,7 +350,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -419,9 +473,12 @@ function eff(code){
   if (BASE[code]) return { k:BASE[code], t:null, old:true };
   return null;
 }
-function decide(code, k){
+function decide(code, k, extra){
   const prev = V[code] ? {...V[code]} : null;
-  V[code] = { k, t: Date.now() };
+  const keep = V[code] ? { note: V[code].note, crop: V[code].crop } : {};
+  V[code] = Object.assign({ k, t: Date.now() }, keep, extra || {});
+  if (!V[code].note && DRAFT_NOTE[code]) V[code].note = DRAFT_NOTE[code];
+  if (k !== 'crop') delete V[code].crop;
   UNDO = { code, prev };
   saveVerdicts();
   return prev;
@@ -527,6 +584,18 @@ function renderCard(){
   }
 
   $('#cname').textContent = it.n || it.c;
+  // crop preview + crop tool state
+  const cv = $('#cropview'), cb = $('#cropbox');
+  cv.style.display = 'none'; cv.style.backgroundImage = ''; cb.hidden = true;
+  const savedCrop = V[it.c] && V[it.c].crop;
+  const editing = CROPING && CROPING.code === it.c;
+  if (editing){ paintCropBox(); }
+  else if (savedCrop && it.u){ applyCropPreview(it.u, savedCrop); }
+  $('#cropctl').classList.toggle('on', !!editing);
+  if ($('#note').dataset.code !== it.c){
+    $('#note').dataset.code = it.c;
+    $('#note').value = (V[it.c] && V[it.c].note) || DRAFT_NOTE[it.c] || '';
+  }
   $('#cing').textContent = d && d.sci ? d.sci : (it.co || '');
   const meta = [];
   if (d && d.size) meta.push('<span>'+esc(d.size)+'</span>');
@@ -568,8 +637,10 @@ function pick(k){
   const it = UI.code ? BYCODE.get(UI.code) : null;
   if (!it) return;
   if (!it.u && k !== 'alt') return;
+  if (k === 'crop' && !(CROPING && CROPING.code === it.c)){ openCrop(it.c); return; }
   const before = pos();
-  decide(it.c, k);
+  CROPING = null;
+  decide(it.c, k, k === 'crop' && V[it.c] && V[it.c].crop ? { crop: V[it.c].crop } : null);
   renderCounts();
   // advance
   const stillThere = ORDER.includes(it.c);
@@ -584,6 +655,65 @@ function pick(k){
   if (nextCode) UI.code = nextCode;
   render();
   toast(KLABEL[k] + ' · ' + it.c, true);
+}
+
+const KEYMAP = { '1':'approved','2':'rejected','3':'crop','4':'bg','5':'watermark','6':'alt' };
+let DRAFT_NOTE = {};
+let CROPING = null;   // {code,x,y,w,h} while the crop tool is open
+
+function imgBox(){
+  const f = $('#frame').getBoundingClientRect(), pic = $('#pic');
+  const iw = f.width - 11.2, ih = f.height - 11.2;
+  const nw = pic.naturalWidth || 1, nh = pic.naturalHeight || 1;
+  const s = Math.min(iw/nw, ih/nh), w = nw*s, h = nh*s;
+  return { left: 5.6 + (iw-w)/2, top: 5.6 + (ih-h)/2, w, h };
+}
+function paintCropBox(){
+  if (!CROPING) return;
+  const b = imgBox(), c = CROPING, el = $('#cropbox');
+  el.hidden = false;
+  el.style.left = (b.left + c.x*b.w) + 'px';
+  el.style.top = (b.top + c.y*b.h) + 'px';
+  el.style.width = (c.w*b.w) + 'px';
+  el.style.height = (c.h*b.h) + 'px';
+  $('#cropread').textContent = 'x ' + Math.round(c.x*100) + '% · y ' + Math.round(c.y*100) +
+    '% · عرض ' + Math.round(c.w*100) + '% · ارتفاع ' + Math.round(c.h*100) + '%';
+}
+function startCropDrag(e, mode){
+  e.preventDefault(); e.stopPropagation();
+  const b = imgBox(), sx = e.clientX, sy = e.clientY, c0 = {...CROPING};
+  const move = (ev)=>{
+    const dx = (ev.clientX-sx)/b.w, dy = (ev.clientY-sy)/b.h;
+    let {x,y,w,h} = c0;
+    if (mode === 'move'){ x = Math.min(Math.max(0, c0.x+dx), 1-c0.w); y = Math.min(Math.max(0, c0.y+dy), 1-c0.h); }
+    else {
+      if (mode.includes('w')){ const nx = Math.min(Math.max(0, c0.x+dx), c0.x+c0.w-0.08); w = c0.w + (c0.x-nx); x = nx; }
+      if (mode.includes('e')){ w = Math.min(Math.max(0.08, c0.w+dx), 1-c0.x); }
+      if (mode.includes('n')){ const ny = Math.min(Math.max(0, c0.y+dy), c0.y+c0.h-0.08); h = c0.h + (c0.y-ny); y = ny; }
+      if (mode.includes('s')){ h = Math.min(Math.max(0.08, c0.h+dy), 1-c0.y); }
+    }
+    CROPING = Object.assign({}, CROPING, {x,y,w,h});
+    paintCropBox();
+  };
+  const up = ()=>{ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
+}
+function openCrop(code){
+  const it = BYCODE.get(code); if (!it || !it.u) return;
+  const cur = V[code] && V[code].crop;
+  CROPING = Object.assign({ code }, cur ? {...cur} : { x:0.06, y:0.06, w:0.88, h:0.88 });
+  renderCard();
+}
+function closeCrop(){ CROPING = null; renderCard(); }
+function applyCropPreview(url, c){
+  const v = $('#cropview');
+  v.style.backgroundImage = 'url("' + url + '")';
+  v.style.backgroundSize = (100/c.w) + '% ' + (100/c.h) + '%';
+  const px = c.w >= 0.999 ? 0 : (c.x/(1-c.w))*100;
+  const py = c.h >= 0.999 ? 0 : (c.y/(1-c.h))*100;
+  v.style.backgroundPosition = px + '% ' + py + '%';
+  v.style.display = 'block';
+  $('#pic').style.display = 'none';
 }
 
 const PRE = new Set();
@@ -669,7 +799,8 @@ function buildExport(){
     const e = eff(it.c);
     if (!e) continue;
     const row = { code:it.c, name:it.n, company:it.co, category:e.k, category_ar:KLABEL[e.k],
-      image_url:it.u || '', source:e.old ? 'old-sort' : 'new', decided_at:e.t ? new Date(e.t).toISOString() : null };
+      image_url:it.u || '', source:e.old ? 'old-sort' : 'new', decided_at:e.t ? new Date(e.t).toISOString() : null,
+      note:(V[it.c] && V[it.c].note) || '', crop:(V[it.c] && V[it.c].crop) || null };
     if (e.k === 'approved') approved.push(row);
     else rejected.push(Object.assign({}, row, { reason: e.old ? 'فرز قديم' : '', reason_text: OLDREASON[it.c] || '' }));
     if (it.u && LINKS[it.u] && !LINKS[it.u].ok) broken.push({ code:it.c, name:it.n, url:it.u, status:LINKS[it.u].st||0 });
@@ -679,10 +810,12 @@ function buildExport(){
     source:{ manifest:'paldose.json', total:ITEMS.length } };
   const csvRows = ITEMS.map(it=>{
     const e = eff(it.c);
+    const cr = V[it.c] && V[it.c].crop;
     return [it.c, it.n, it.co, e?e.k:'', e?KLABEL[e.k]:'', e?(e.old?'old':'new'):'', it.u||'',
-      e&&e.t?new Date(e.t).toISOString():'', OLDREASON[it.c]||''];
+      e&&e.t?new Date(e.t).toISOString():'', OLDREASON[it.c]||'', (V[it.c]&&V[it.c].note)||'',
+      cr ? [cr.x,cr.y,cr.w,cr.h].map(v=>v.toFixed(3)).join(' ') : ''];
   });
-  const csv = 'code,name,company,category,category_ar,verdict_source,image_url,decided_at,old_reason\n' +
+  const csv = 'code,name,company,category,category_ar,verdict_source,image_url,decided_at,old_reason,note,crop\n' +
     csvRows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
   return {
     counts:{ approved:approved.length, rejected:rejected.length, undecided:c.none, broken:broken.length, total:ITEMS.length },
@@ -699,7 +832,8 @@ function buildExport(){
           items: ITEMS.map(it=>{ const e=eff(it.c); return { code:it.c, name:it.n, company:it.co,
             has_image:!!it.u, image_url:it.u||'', state:it.st, flags:it.fl,
             category: e?e.k:null, verdict_source: e?(e.old?'old':'new'):null,
-            decided_at: e&&e.t?new Date(e.t).toISOString():null, old_reason: OLDREASON[it.c]||'' }; }),
+            decided_at: e&&e.t?new Date(e.t).toISOString():null, old_reason: OLDREASON[it.c]||'',
+            note:(V[it.c]&&V[it.c].note)||'', crop:(V[it.c]&&V[it.c].crop)||null }; }),
           verdicts: V, old_categories: OLDCAT, broken_links: broken }),null,1) }
     ]
   };
@@ -871,6 +1005,35 @@ function wire(){
   };
   $('#btnRefresh').onclick = async ()=>{ $('#refreshInfo').textContent='عم نحدّث…'; try{ await loadAll(); rebuild(); render(); $('#refreshInfo').textContent='محدّث'; toast('تحدّث من السيرفر'); }catch(e){ $('#refreshInfo').textContent='فشل: '+e.message; } };
   $('#btnCheck').onclick = ()=>{ checkLinks(); };
+  // note: saved with the verdict, or kept as a draft until a verdict exists
+  let nt = null;
+  $('#note').oninput = ()=>{
+    const code = $('#note').dataset.code; if (!code) return;
+    const val = $('#note').value.slice(0,300);
+    clearTimeout(nt);
+    nt = setTimeout(()=>{
+      if (V[code]) { V[code].note = val; saveVerdicts(); }
+      else DRAFT_NOTE[code] = val;
+    }, 350);
+  };
+  // crop tool
+  $('#cropSave').onclick = ()=>{
+    if (!CROPING) return;
+    const code = CROPING.code, crop = { x:CROPING.x, y:CROPING.y, w:CROPING.w, h:CROPING.h };
+    const before = pos();
+    CROPING = null;
+    decide(code, 'crop', { crop });
+    const stillThere = ORDER.includes(code);
+    const nextCode = (UI.f === 'all' || UI.f === 'noimg') ? (ORDER[before+1] || null) : (rebuild(code), ORDER[before] || null);
+    if (nextCode) UI.code = nextCode;
+    render(); toast('قص وضبط أبعاد · ' + code, true);
+  };
+  $('#cropReset').onclick = ()=>{ if (CROPING){ CROPING = Object.assign({}, CROPING, {x:0,y:0,w:1,h:1}); paintCropBox(); } };
+  $('#cropCancel').onclick = ()=> closeCrop();
+  $('#cropbox').addEventListener('pointerdown', e=>{
+    const h = e.target.closest('.h');
+    startCropDrag(e, h ? (h.classList.contains('nw')?'nw':h.classList.contains('ne')?'ne':h.classList.contains('sw')?'sw':'se') : 'move');
+  });
   $('#btnImport').onclick = ()=> $('#fileImport').click();
   $('#fileImport').onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#btnExport').onclick = ()=>{ doExport(); };
@@ -892,8 +1055,9 @@ function wire(){
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     if (e.key === 'ArrowLeft'){ $('#btnNext').click(); }
     if (e.key === 'ArrowRight'){ $('#btnPrev').click(); }
-    const map = { '1':'approved','2':'rejected','3':'crop','4':'watermark','5':'alt' };
-    if (map[e.key]){ pick(map[e.key]); }
+    if (e.key === 'Enter'){ e.preventDefault(); $('#btnNext').click(); }
+    if (e.key === 'Escape'){ if (CROPING) closeCrop(); else undo(); }
+    if (KEYMAP[e.key]){ pick(KEYMAP[e.key]); }
   });
 }
 
