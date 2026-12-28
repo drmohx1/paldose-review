@@ -1,0 +1,2334 @@
+{
+  "documents": [
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000001",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:08:52.149Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.045926627722225125
+              },
+              "h": {
+                "doubleValue": 0.90050939875988212
+              },
+              "x": {
+                "doubleValue": 0.012151911232503733
+              },
+              "w": {
+                "doubleValue": 0.966561259230976
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:27:56.816367Z",
+      "updateTime": "2026-12-28T16:14:17.509680Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000002",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:52:16.684Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.084639832940510612
+              },
+              "h": {
+                "doubleValue": 0.59063093361448338
+              },
+              "w": {
+                "doubleValue": 0.79865397428520413
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.27067687773399685
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:51:50.727548Z",
+      "updateTime": "2026-12-28T16:14:17.930238Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000003",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.090115577337793587
+              },
+              "h": {
+                "doubleValue": 0.73397912612882632
+              },
+              "x": {
+                "doubleValue": 0.14845227888670998
+              },
+              "w": {
+                "doubleValue": 0.66717514965650726
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:52:57.952Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:03:16.946748Z",
+      "updateTime": "2026-12-28T16:20:47.114848Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000004",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.042640874169904391
+              },
+              "h": {
+                "doubleValue": 0.49116444378641932
+              },
+              "y": {
+                "doubleValue": 0.24762849948646942
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.9283637022995106
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:53:12.781Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:53:12.914069Z",
+      "updateTime": "2026-12-28T16:14:18.675847Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000007",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:55:00.063Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "note": {
+          "stringValue": "شركة غلط"
+        }
+      },
+      "createTime": "2026-12-28T15:55:00.200550Z",
+      "updateTime": "2026-12-28T15:55:00.200550Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000008",
+      "fields": {
+        "note": {
+          "stringValue": "شركة غلط"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "alt"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:55:50.063Z"
+        }
+      },
+      "createTime": "2026-12-28T15:55:50.191550Z",
+      "updateTime": "2026-12-28T15:55:50.191550Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000009",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.42733948159919027
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "x": {
+                "doubleValue": 0.054556271088595537
+              },
+              "y": {
+                "doubleValue": 0.42853758144459736
+              },
+              "w": {
+                "doubleValue": 0.86643038254134352
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:56:20.304Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:56:02.683403Z",
+      "updateTime": "2026-12-28T16:14:19.041898Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000010",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "h": {
+                "doubleValue": 0.95516441774186511
+              },
+              "y": {
+                "doubleValue": 0.013021491374302079
+              },
+              "w": {
+                "doubleValue": 1
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:56:56.843Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:56:56.977262Z",
+      "updateTime": "2026-12-28T16:14:19.420364Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000011",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.31311372172389462
+              },
+              "x": {
+                "doubleValue": 0.12335091916813236
+              },
+              "y": {
+                "doubleValue": 0.37826598558922325
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.652969565830905
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:48:20.543Z"
+        }
+      },
+      "createTime": "2026-12-28T15:57:21.229554Z",
+      "updateTime": "2026-12-28T16:48:20.830853Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000012",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:57:34.132Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.42830171629291319
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.86869662830988192
+              },
+              "x": {
+                "doubleValue": 0.050920520123146643
+              },
+              "h": {
+                "doubleValue": 0.50806649175634533
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T15:57:34.265290Z",
+      "updateTime": "2026-12-28T16:14:20.160471Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000013",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.40314973632778051
+              },
+              "w": {
+                "doubleValue": 0.85321952152589686
+              },
+              "x": {
+                "doubleValue": 0.051426092237121059
+              },
+              "h": {
+                "doubleValue": 0.47575212327491279
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:57:53.174Z"
+        }
+      },
+      "createTime": "2026-12-28T15:57:53.307967Z",
+      "updateTime": "2026-12-28T16:14:20.537841Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000014",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:58:11.469Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.05844937328318052
+              },
+              "w": {
+                "doubleValue": 0.95855901867232873
+              },
+              "x": {
+                "doubleValue": 0.025924722897633118
+              },
+              "h": {
+                "doubleValue": 0.87909205201231422
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:58:11.597576Z",
+      "updateTime": "2026-12-28T16:14:20.906121Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000015",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.608500885425333
+              },
+              "x": {
+                "doubleValue": 0.18718764999764143
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.33430715068042643
+              },
+              "w": {
+                "doubleValue": 0.57960574081704475
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:58:27.263Z"
+        }
+      },
+      "createTime": "2026-12-28T15:58:27.400152Z",
+      "updateTime": "2026-12-28T16:14:21.269955Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000016",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:58:38.692Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.8450164790812561
+              },
+              "h": {
+                "doubleValue": 0.96763830028489961
+              },
+              "y": {
+                "doubleValue": 0.011665993446264705
+              },
+              "x": {
+                "doubleValue": 0.06
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T15:58:38.827900Z",
+      "updateTime": "2026-12-28T16:14:21.715302Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000017",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:58:55.938Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.9249698598974645
+              },
+              "h": {
+                "doubleValue": 0.949790807558037
+              },
+              "y": {
+                "doubleValue": 0.030425427269049572
+              },
+              "x": {
+                "doubleValue": 0.015029777140596723
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:58:56.063219Z",
+      "updateTime": "2026-12-28T16:14:22.087484Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000018",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:59:12.218Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.90116310597632843
+              },
+              "x": {
+                "doubleValue": 0.0049331463261656147
+              },
+              "w": {
+                "doubleValue": 0.961237814086315
+              },
+              "y": {
+                "doubleValue": 0.030644810961613152
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T15:59:12.349870Z",
+      "updateTime": "2026-12-28T16:14:22.452475Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000019",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:59:23.162Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.87530036586923865
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "h": {
+                "doubleValue": 0.91723618655014372
+              },
+              "y": {
+                "doubleValue": 0.022763813449856292
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:59:23.289744Z",
+      "updateTime": "2026-12-28T16:14:22.830982Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000020",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.88
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.06
+              },
+              "h": {
+                "doubleValue": 0.88
+              },
+              "x": {
+                "doubleValue": 0.06
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:59:31.627Z"
+        }
+      },
+      "createTime": "2026-12-28T15:59:31.753763Z",
+      "updateTime": "2026-12-28T16:14:23.199100Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000021",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:59:43.838Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.026781683814185553
+              },
+              "y": {
+                "doubleValue": 0.023206787025479771
+              },
+              "h": {
+                "doubleValue": 0.95209652227793273
+              },
+              "w": {
+                "doubleValue": 0.92806527237344927
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T15:59:43.967489Z",
+      "updateTime": "2026-12-28T16:14:23.565530Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000022",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.90072436079088336
+              },
+              "h": {
+                "doubleValue": 0.9697907592508791
+              },
+              "x": {
+                "doubleValue": 0.046699843018569269
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:00:24.393Z"
+        }
+      },
+      "createTime": "2026-12-28T16:00:17.339921Z",
+      "updateTime": "2026-12-28T16:14:23.943678Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000023",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.02136102801815027
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.93110103986565329
+              },
+              "h": {
+                "doubleValue": 0.951811366821586
+              },
+              "x": {
+                "doubleValue": 0.06
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:00:38.275Z"
+        }
+      },
+      "createTime": "2026-12-28T16:00:38.400804Z",
+      "updateTime": "2026-12-28T16:14:24.307901Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000024",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:00:57.097Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.012447827423498974
+              },
+              "h": {
+                "doubleValue": 0.99381411784536877
+              },
+              "y": {
+                "doubleValue": 0.0061858821546312195
+              },
+              "mode": {
+                "stringValue": "quad"
+              },
+              "pts": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "doubleValue": 0.0124
+                          },
+                          {
+                            "doubleValue": 0.0062
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "doubleValue": 0.94
+                          },
+                          {
+                            "doubleValue": 0.06
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "doubleValue": 1
+                          },
+                          {
+                            "doubleValue": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "doubleValue": 0.06
+                          },
+                          {
+                            "doubleValue": 0.94
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              "w": {
+                "doubleValue": 0.98755217257650107
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:00:57.223180Z",
+      "updateTime": "2026-12-28T16:14:24.684636Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000025",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "note": {
+          "stringValue": "جودة ضعيفة"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:06:11.246Z"
+        }
+      },
+      "createTime": "2026-12-28T15:06:11.536042Z",
+      "updateTime": "2026-12-28T16:01:11.748684Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000027",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:01:30.038Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 1
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 1
+              },
+              "y": {
+                "doubleValue": 0
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:01:30.176292Z",
+      "updateTime": "2026-12-28T16:14:25.083930Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000029",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:01:59.048Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.263345814614061
+              },
+              "w": {
+                "doubleValue": 0.71260475664881273
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "x": {
+                "doubleValue": 0.11399643567905515
+              },
+              "h": {
+                "doubleValue": 0.54051192593922881
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:01:59.180213Z",
+      "updateTime": "2026-12-28T16:14:25.461993Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000030",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.92876190763474331
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "w": {
+                "doubleValue": 0.92779835166215063
+              },
+              "y": {
+                "doubleValue": 0.011238092365256719
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:02:10.574Z"
+        }
+      },
+      "createTime": "2026-12-28T16:02:10.702500Z",
+      "updateTime": "2026-12-28T16:14:25.859416Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000031",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.70989925598742487
+              },
+              "x": {
+                "doubleValue": 0.15111795965671085
+              },
+              "y": {
+                "doubleValue": 0.174310393934698
+              },
+              "h": {
+                "doubleValue": 0.65183079615460127
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:04:03.692Z"
+        }
+      },
+      "createTime": "2026-12-28T16:02:25.017811Z",
+      "updateTime": "2026-12-28T16:14:26.237663Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000032",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:04:39.556Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.78047142218350118
+              },
+              "y": {
+                "doubleValue": 0.06
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "w": {
+                "doubleValue": 0.93180149757648179
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:04:20.262857Z",
+      "updateTime": "2026-12-28T16:14:26.625550Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000033",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:09:15.481Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.88
+              },
+              "y": {
+                "doubleValue": 0.06
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "w": {
+                "doubleValue": 0.88
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:06:20.676975Z",
+      "updateTime": "2026-12-28T16:14:27.079755Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000034",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:11:17.740Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.27070252253191207
+              },
+              "w": {
+                "doubleValue": 0.97962415029403394
+              },
+              "h": {
+                "doubleValue": 0.45974537268121562
+              },
+              "x": {
+                "doubleValue": 0.0067574254861794275
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:10:09.040681Z",
+      "updateTime": "2026-12-28T16:14:27.454485Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000035",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.9970349777933446
+              },
+              "y": {
+                "doubleValue": 0.06635563573552683
+              },
+              "h": {
+                "doubleValue": 0.87609115942063187
+              },
+              "x": {
+                "doubleValue": 0
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:11:36.484Z"
+        }
+      },
+      "createTime": "2026-12-28T16:11:36.659568Z",
+      "updateTime": "2026-12-28T16:14:27.849492Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000036",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:12:55.639Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.904486175547575
+              },
+              "x": {
+                "doubleValue": 0.0697766081682517
+              },
+              "y": {
+                "doubleValue": 0.22539111120111374
+              },
+              "h": {
+                "doubleValue": 0.51077376660812035
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:12:16.951761Z",
+      "updateTime": "2026-12-28T16:14:28.238843Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000037",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:14:02.020Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.88
+              },
+              "y": {
+                "doubleValue": 0.06
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "w": {
+                "doubleValue": 0.88
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:13:04.149136Z",
+      "updateTime": "2026-12-28T16:14:28.623184Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000038",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:14:08.169Z"
+        }
+      },
+      "createTime": "2026-12-28T16:14:08.340365Z",
+      "updateTime": "2026-12-28T16:14:08.340365Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000039",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:14:33.240Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.4867701168345448
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "y": {
+                "doubleValue": 0.022969101196386177
+              },
+              "h": {
+                "doubleValue": 0.97703089880361382
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "crop"
+        }
+      },
+      "createTime": "2026-12-28T15:06:23.236406Z",
+      "updateTime": "2026-12-28T16:14:33.409432Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000040",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:14:58.570Z"
+        },
+        "cat": {
+          "stringValue": "alt"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.84262785383693006
+              },
+              "h": {
+                "doubleValue": 0.6854177875197931
+              },
+              "y": {
+                "doubleValue": 0.12053440426516894
+              },
+              "x": {
+                "doubleValue": 0.093592985716282245
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T15:19:02.332578Z",
+      "updateTime": "2026-12-28T16:14:58.736076Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000042",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:16:18.923Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0
+              },
+              "w": {
+                "doubleValue": 0.79977377882239065
+              },
+              "x": {
+                "doubleValue": 0.081820328700961453
+              },
+              "h": {
+                "doubleValue": 0.89448231182011584
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "alt"
+        }
+      },
+      "createTime": "2026-12-28T16:15:10.296550Z",
+      "updateTime": "2026-12-28T16:16:19.100495Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000043",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:16:23.422Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:16:23.601967Z",
+      "updateTime": "2026-12-28T16:16:23.601967Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000044",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:16:38.099Z"
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.21812920862267751
+              },
+              "w": {
+                "doubleValue": 1
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.55582462975219493
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:16:38.278672Z",
+      "updateTime": "2026-12-28T16:16:38.278672Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000045",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.071003957459242012
+              },
+              "h": {
+                "doubleValue": 0.87431572035719585
+              },
+              "y": {
+                "doubleValue": 0.060614691530347736
+              },
+              "w": {
+                "doubleValue": 0.85207508745798333
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:48:40.835Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "note": {
+          "stringValue": "حاول اعمل الخلفية بيضاء\n"
+        }
+      },
+      "createTime": "2026-12-28T15:07:25.568447Z",
+      "updateTime": "2026-12-28T16:14:29.385375Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000046",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:16:46.401Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:16:46.580576Z",
+      "updateTime": "2026-12-28T16:16:46.580576Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000047",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.065048820825423653
+              },
+              "y": {
+                "doubleValue": 0.02873618559466181
+              },
+              "h": {
+                "doubleValue": 0.952276378389573
+              },
+              "w": {
+                "doubleValue": 0.87925859250450322
+              }
+            }
+          }
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:49:14.139Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:13:06.511535Z",
+      "updateTime": "2026-12-28T16:14:29.782330Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000048",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:49:21.604Z"
+        },
+        "cat": {
+          "stringValue": "rejected"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:31:10.230037Z",
+      "updateTime": "2026-12-28T15:49:21.780225Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000049",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T15:50:30.252Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.0567632336366544
+              },
+              "h": {
+                "doubleValue": 0.29493895191885355
+              },
+              "y": {
+                "doubleValue": 0.22863029067096968
+              },
+              "w": {
+                "doubleValue": 0.83128764216733042
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T15:41:27.297150Z",
+      "updateTime": "2026-12-28T16:14:30.167522Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000050",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:46:15.763Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "watermark"
+        }
+      },
+      "createTime": "2026-12-28T15:46:15.968990Z",
+      "updateTime": "2026-12-28T15:46:15.968990Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000051",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:38:26.622Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0
+              },
+              "w": {
+                "doubleValue": 0.82637371454235875
+              },
+              "h": {
+                "doubleValue": 1
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:38:14.014245Z",
+      "updateTime": "2026-12-28T16:38:26.730939Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000052",
+      "fields": {
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:38:52.230Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.024539701194403692
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.96998255448179516
+              },
+              "h": {
+                "doubleValue": 0.91546029880559632
+              },
+              "x": {
+                "doubleValue": 0.025341020509919515
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:38:48.552092Z",
+      "updateTime": "2026-12-28T16:38:52.340816Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000053",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:39:10.253Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.06
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "h": {
+                "doubleValue": 0.92378157787572723
+              },
+              "w": {
+                "doubleValue": 0.89277192738181377
+              },
+              "y": {
+                "doubleValue": 0.016218422124272748
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:39:02.969478Z",
+      "updateTime": "2026-12-28T16:39:10.367542Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000054",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 1
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "y": {
+                "doubleValue": 0
+              },
+              "w": {
+                "doubleValue": 0.88875952654883017
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:39:46.943Z"
+        }
+      },
+      "createTime": "2026-12-28T16:39:47.065789Z",
+      "updateTime": "2026-12-28T16:39:47.065789Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000056",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:40:12.815Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.71619033203908677
+              },
+              "y": {
+                "doubleValue": 0.17031737310674258
+              },
+              "h": {
+                "doubleValue": 0.68667357215950731
+              },
+              "x": {
+                "doubleValue": 0.13392597758012054
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:40:02.381975Z",
+      "updateTime": "2026-12-28T16:40:12.944842Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000057",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.43998632562583156
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.87122501199904845
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:21:25.444Z"
+        }
+      },
+      "createTime": "2026-12-28T15:46:37.033734Z",
+      "updateTime": "2026-12-28T16:21:25.619125Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000058",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.015271134930868291
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.93239188467397127
+              },
+              "x": {
+                "doubleValue": 0.043020738500066567
+              },
+              "h": {
+                "doubleValue": 0.95276066902809509
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:40:48.607Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:40:20.432427Z",
+      "updateTime": "2026-12-28T16:40:48.731493Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000059",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:41:36.192Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.17439761535591294
+              },
+              "h": {
+                "doubleValue": 0.49934949953580909
+              },
+              "y": {
+                "doubleValue": 0.26886046076104009
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "w": {
+                "doubleValue": 0.64301571789120793
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:41:17.664210Z",
+      "updateTime": "2026-12-28T16:41:36.320827Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000060",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.742659026047308
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.085253983855929832
+              },
+              "w": {
+                "doubleValue": 0.9894236869052232
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:42:48.799Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:41:58.729635Z",
+      "updateTime": "2026-12-28T16:42:48.911409Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000063",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.0381064145770086
+              },
+              "h": {
+                "doubleValue": 0.96174935595163458
+              },
+              "w": {
+                "doubleValue": 0.92747638551487643
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.0032413789656277059
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:43:08.659Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:43:08.773463Z",
+      "updateTime": "2026-12-28T16:43:08.773463Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000064",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.97229301307079286
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.010268605936154689
+              },
+              "w": {
+                "doubleValue": 0.99826909142939013
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:17:39.737Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:17:34.824663Z",
+      "updateTime": "2026-12-28T16:17:39.913974Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000065",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:44:13.705Z"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0.049422960981365643
+              },
+              "h": {
+                "doubleValue": 0.72201113936265171
+              },
+              "y": {
+                "doubleValue": 0.13015952424459298
+              },
+              "w": {
+                "doubleValue": 0.9120673341264417
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:43:27.491500Z",
+      "updateTime": "2026-12-28T16:44:13.821550Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000066",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0
+              },
+              "w": {
+                "doubleValue": 0.98743474794391306
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 1
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:44:32.117Z"
+        }
+      },
+      "createTime": "2026-12-28T16:44:29.526737Z",
+      "updateTime": "2026-12-28T16:44:32.241845Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000067",
+      "fields": {
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.0864415175441492
+              },
+              "w": {
+                "doubleValue": 0.92023629148627639
+              },
+              "x": {
+                "doubleValue": 0.014899989481436107
+              },
+              "h": {
+                "doubleValue": 0.91355848245585081
+              },
+              "mode": {
+                "stringValue": "white"
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:45:22.254Z"
+        }
+      },
+      "createTime": "2026-12-28T16:45:00.949580Z",
+      "updateTime": "2026-12-28T16:45:22.371541Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000068",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:47:46.307Z"
+        },
+        "cat": {
+          "stringValue": "bg"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:46:09.949973Z",
+      "updateTime": "2026-12-28T16:47:46.673180Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000069",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:48:47.637Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.82896732426310227
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.060000000000000053
+              },
+              "w": {
+                "doubleValue": 0.9908694661748696
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:48:47.754426Z",
+      "updateTime": "2026-12-28T16:48:47.754426Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000071",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:49:14.228Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:49:04.998293Z",
+      "updateTime": "2026-12-28T16:49:14.344159Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000072",
+      "fields": {
+        "cat": {
+          "stringValue": "crop"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:52:30.005Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:51:40.333182Z",
+      "updateTime": "2026-12-28T16:55:26.114213Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000074",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:17:55.824Z"
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.99719215592433319
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "y": {
+                "doubleValue": 0.0028078440756667336
+              },
+              "w": {
+                "doubleValue": 1
+              }
+            }
+          }
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:17:52.886324Z",
+      "updateTime": "2026-12-28T16:17:56.024764Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000080",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T15:51:21.616Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "h": {
+                "doubleValue": 0.45624142529663725
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "x": {
+                "doubleValue": 0.06
+              },
+              "w": {
+                "doubleValue": 0.88170052267250876
+              },
+              "y": {
+                "doubleValue": 0.28207271869553574
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T15:50:53.214590Z",
+      "updateTime": "2026-12-28T16:14:30.554126Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000081",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:18:28.424Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "mode": {
+                "stringValue": "white"
+              },
+              "x": {
+                "doubleValue": 0
+              },
+              "h": {
+                "doubleValue": 0.66100391630616162
+              },
+              "w": {
+                "doubleValue": 0.97168052247452485
+              },
+              "y": {
+                "doubleValue": 0.0024882913492864024
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        }
+      },
+      "createTime": "2026-12-28T16:18:19.944993Z",
+      "updateTime": "2026-12-28T16:18:28.601576Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000086",
+      "fields": {
+        "by": {
+          "stringValue": "محمد"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "w": {
+                "doubleValue": 0.923793176501126
+              },
+              "x": {
+                "doubleValue": 0.037000420155787778
+              },
+              "h": {
+                "doubleValue": 0.90381795837039836
+              },
+              "y": {
+                "doubleValue": 0.071435724858360375
+              }
+            }
+          }
+        },
+        "cat": {
+          "stringValue": "approved"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:19:22.382Z"
+        }
+      },
+      "createTime": "2026-12-28T16:18:47.486724Z",
+      "updateTime": "2026-12-28T16:19:22.565374Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000109",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:19:42.051Z"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "cat": {
+          "stringValue": "crop"
+        },
+        "crop": {
+          "mapValue": {
+            "fields": {
+              "y": {
+                "doubleValue": 0.061658860899524263
+              },
+              "w": {
+                "doubleValue": 0.88
+              },
+              "x": {
+                "doubleValue": 0.077191146198081054
+              },
+              "mode": {
+                "stringValue": "white"
+              },
+              "h": {
+                "doubleValue": 0.88
+              }
+            }
+          }
+        }
+      },
+      "createTime": "2026-12-28T16:19:42.224156Z",
+      "updateTime": "2026-12-28T16:19:42.224156Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000131",
+      "fields": {
+        "at": {
+          "timestampValue": "2026-12-28T16:21:33.073Z"
+        },
+        "cat": {
+          "stringValue": "alt"
+        },
+        "by": {
+          "stringValue": "محمد"
+        }
+      },
+      "createTime": "2026-12-28T16:21:33.222202Z",
+      "updateTime": "2026-12-28T16:21:33.222202Z"
+    },
+    {
+      "name": "projects/paldose-sort/databases/(default)/documents/verdicts/PD-000132",
+      "fields": {
+        "cat": {
+          "stringValue": "alt"
+        },
+        "by": {
+          "stringValue": "محمد"
+        },
+        "at": {
+          "timestampValue": "2026-12-28T16:21:36.255Z"
+        }
+      },
+      "createTime": "2026-12-28T16:21:36.395202Z",
+      "updateTime": "2026-12-28T16:21:36.395202Z"
+    }
+  ]
+}
+

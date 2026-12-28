@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.6';
+const APP_VERSION = '2.16.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -611,7 +611,7 @@ let RECHECK = new Set();
 let BASE = {};             // code -> verdict key inherited from old sorting
 let V = {};                // code -> {k, t}  (his verdicts on this device)
 let LINKS = {};            // url -> {ok, st}
-let UI = { f:'none', q:'', code:null, view:'card' };
+let UI = { f:'all', q:'', code:null, view:'card' };
 let ORDER = [];
 let UNDO = null;
 let toastTimer = null;
@@ -654,8 +654,11 @@ function compact(it){
   };
 }
 
+// Mohammed (28/12 6:54 PM): the old sort is retired. A code is "judged" only when a human
+// verdict document exists; everything else waits for a verdict. BASE stays empty on purpose.
 function buildBase(){
   BASE = {};
+  return;
   for (const it of ITEMS){
     const cat = OLDCAT[it.c] || '';
     let k = null;
@@ -704,7 +707,7 @@ function paintVersion(){
 /* ---------- verdicts ---------- */
 function eff(code){
   if (V[code]) return { k:V[code].k, t:V[code].t, old:false };
-  if (BASE[code]) return { k:BASE[code], t:null, old:true };
+
   return null;
 }
 function decide(code, k, extra){
@@ -772,14 +775,11 @@ function counts(){
 
     const e = eff(it.c);
     if (!e){ if (!claimedByOther(it.c)) c.none++; }
-    else {
-      c[e.k]++;
-      if (e.k === 'approved'){ if (V[it.c]) c.approvedNew++; else c.approvedOld++; }
-      if (V[it.c]) c.judged++;
-    }
+    else { c[e.k]++; c.judged++; }
   }
   // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
   c.pending = c.all - c.judged;
+  c.approvedOld = 0;
   return c;
 }
 
@@ -788,14 +788,13 @@ function renderCounts(){
   const c = counts();
   const defs = [
     ['all','الكل',c.all,''],
-    ['oldapp','معتمد سابقاً — بحاجة لتأكيد',c.approvedOld,'c-ok'],
+
     ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
     ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
     ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
     ['watermark','علامة مائية',c.watermark,'c-wm'],
     ['alt','بحث عن بديل',c.alt,'c-alt'],
-    ['noimg','بدون صورة',c.noimg,'c-alt'],
-    ['none','بدون فرز',c.none,'']
+    ['noimg','بدون صورة (شارة)',c.noimg,'c-alt']
   ];
   const byn = document.getElementById('byLine');
   if (byn){
@@ -839,7 +838,6 @@ function renderCard(){
   const d = DRUGS[it.c] || null;
 
   $('#headTags').innerHTML =
-    (e && e.old ? '<span class="tag old">فرز قديم</span> ' : '') +
     (RECHECK.has(it.c) ? '<span class="tag newimg">صورة مبدّلة</span> ' : '') +
     '<span class="tag code">'+esc(it.c)+'</span>';
 
@@ -2107,7 +2105,7 @@ async function boot(){
       lsSet(LS.mig, true);
     }
   }
-  UI = Object.assign({f:'none', q:'', code:null, view:'card', tier:''}, lsGet(LS.ui, {}) || {});
+  UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:''}, lsGet(LS.ui, {}) || {});
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
