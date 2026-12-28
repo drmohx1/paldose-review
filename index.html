@@ -491,7 +491,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.12.2';
+const APP_VERSION = '2.12.3';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -817,6 +817,13 @@ function renderBA(it, editing){
   const v = V[it.c];
   if (!v || !v.crop || !it.u || editing){ st.hidden = true; return; }
   st.hidden = false;
+  // once the crop is approved the question is settled: show the result, not the ask
+  const done = v.k === 'approved';
+  const q = $('#baQ');
+  if (q) q.textContent = done ? '✔ معتمد بقصّه — هاي الصورة النهائية' : 'خلصت التعديلات على هالصورة؟';
+  const bd = $('#baDone'), bl = $('#baLater');
+  if (bd) bd.hidden = done;
+  if (bl) bl.hidden = done;
   $('#baBefore').style.backgroundImage = 'url("' + (THUMB_BASE + it.c + '.jpg') + '")';
   const after = $('#baAfter');
   after.style.backgroundImage = '';
