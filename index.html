@@ -374,7 +374,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 
     <div class="nav">
       <button id="btnPrev">→ السابق</button>
-      <button id="btnNext">التالي ←</button>
+      <button id="btnNext">اعتماد الحكم ←</button>
       <button class="skip" id="btnSkip">التالي بدون فرز · <b id="skipN">0</b></button>
     </div>
   </div>
@@ -453,7 +453,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.9.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1348,6 +1348,18 @@ async function claimCode(code){
   const me = myName(); if (!me) return;
   if (claimedByOther(code)) return;
   claimBusy = true;
+  try {
+    const j = await fsFetch('/claims/' + encodeURIComponent(code));
+    const f = (j && j.fields) || {};
+    const ob = f.by && f.by.stringValue;
+    const oat = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0;
+    if (ob && ob !== me && claimFresh({ at: oat })){
+      CLAIMS.set(code, { by: ob, at: oat });
+      claimBusy = false;
+      render();
+      return;
+    }
+  } catch(e){}
   CLAIMS.set(code, { by: me, at: Date.now() });
   try { await fsFetch('/claims/' + encodeURIComponent(code), { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(claimsDoc(me)) }); } catch(e){}
   claimBusy = false;
@@ -1433,7 +1445,13 @@ function wire(){
   $('#btnCloseMenu').onclick = ()=> $('#sheetMenu').classList.remove('open');
   document.querySelectorAll('.scrim').forEach(s=>s.onclick=()=>s.parentElement.classList.remove('open'));
   $('#btnPrev').onclick = ()=>{ const p=pos(); if(p>0){ UI.code=ORDER[p-1]; saveUI(); render(); } };
-  $('#btnNext').onclick = ()=>{ const p=pos(); if(p>=0 && p<ORDER.length-1){ UI.code=ORDER[p+1]; saveUI(); render(); } };
+  $('#btnNext').onclick = ()=>{
+    const p=pos(); if (p<0) return;
+    const cur = UI.code;
+    if (cur && V[cur]) releaseClaim(cur);
+    if (p<ORDER.length-1){ UI.code=ORDER[p+1]; saveUI(); render(); }
+    else toast('آخر كود بهذا الفلتر', false);
+  };
   $('#btnSkip').onclick = ()=>{
     const start = Math.max(pos(), 0);
     let target = null;
