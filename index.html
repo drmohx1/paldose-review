@@ -464,7 +464,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.10.1';
+const APP_VERSION = '2.10.3';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -912,6 +912,16 @@ function cropCanvas(src, c){
   cv.getContext('2d').drawImage(src, x0, y0, w, h, 0, 0, w, h);
   return cv;
 }
+function fitWhite(src){
+  const S = 1000, M = Math.round(S*0.06), box = S - 2*M;
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
+  const sc = Math.min(box/src.width, box/src.height);
+  const dw = Math.max(1, Math.round(src.width*sc)), dh = Math.max(1, Math.round(src.height*sc));
+  g.drawImage(src, Math.round((S-dw)/2), Math.round((S-dh)/2), dw, dh);
+  return cv;
+}
 function whiteBox(src){
   const W = src.width, H = src.height;
   const d = src.getContext('2d').getImageData(0,0,W,H).data;
@@ -989,7 +999,7 @@ async function buildProcessed(url, crop, rot, mode){
     const white = document.createElement('canvas'); white.width = W; white.height = H;
     const wg = white.getContext('2d');
     wg.fillStyle = '#fff'; wg.fillRect(0,0,W,H); wg.drawImage(q, 0, 0);
-    cut = white;
+    cut = fitWhite(white);
   }
   if (mode === 'white'){
     const r = whiteBox(cut);
@@ -1498,6 +1508,18 @@ function paintSync(){
   elx.textContent = st + q + who;
 }
 
+async function checkVersion(){
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (v && v !== APP_VERSION && !sessionStorage.getItem('prv.upd')){
+      sessionStorage.setItem('prv.upd', '1');
+      location.replace(location.pathname + '?v=' + encodeURIComponent(v));
+    }
+  } catch(e){}
+}
+
 /* ---------- boot ---------- */
 function wire(){
   document.querySelectorAll('.szbtn').forEach(b=>{
@@ -1682,6 +1704,7 @@ async function boot(){
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
+  checkVersion();
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
   try{
