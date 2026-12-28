@@ -560,7 +560,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.0';
+const APP_VERSION = '2.15.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -714,15 +714,19 @@ function undo(){
 }
 
 /* ---------- filter / order ---------- */
+function isNewApproved(it){
+  const v = V[it.c];
+  return !!(v && v.k === 'approved');
+}
 function tierOk(it){
   if (!UI.tier) return true;
-  const e = eff(it.c);
-  const ap = !!(e && e.k === 'approved');
+  const ap = isNewApproved(it);
   return UI.tier === 'approved' ? ap : !ap;
 }
 function matches(it, f){
   if (!tierOk(it)) return false;
   if (f === 'all') return true;
+  if (f === 'oldapp'){ const e = eff(it.c); return !!(e && e.k === 'approved' && !V[it.c]); }
   if (f === 'noimg') return !it.u;
   if (f === 'none') return !eff(it.c) && !claimedByOther(it.c);
   const e = eff(it.c);
@@ -741,14 +745,19 @@ function rebuild(keep){
 }
 function pos(){ return UI.code ? ORDER.indexOf(UI.code) : -1; }
 function counts(){
-  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0 };
+  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0, approvedNew:0, approvedOld:0 };
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
 
     const e = eff(it.c);
-    if (!e){ if (!claimedByOther(it.c)) c.none++; } else c[e.k]++;
+    if (!e){ if (!claimedByOther(it.c)) c.none++; }
+    else {
+      c[e.k]++;
+      if (e.k === 'approved'){ if (V[it.c]) c.approvedNew++; else c.approvedOld++; }
+    }
   }
-  c.pending = c.all - c.approved;   // everything that is not approved yet
+  // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
+  c.pending = c.all - c.approvedNew;
   return c;
 }
 
@@ -757,7 +766,7 @@ function renderCounts(){
   const c = counts();
   const defs = [
     ['all','الكل',c.all,''],
-    ['approved','معتمد ١٠٠٪',c.approved,'c-ok'],
+    ['oldapp','معتمد سابقاً — بحاجة لتأكيد',c.approvedOld,'c-ok'],
     ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
     ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
     ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
@@ -782,7 +791,7 @@ function renderCounts(){
       b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
       tb.appendChild(b);
     };
-    mk('approved','ok','معتمد حكمه',c.approved);
+    mk('approved','ok','معتمد حكمه',c.approvedNew);
     mk('pending','pend','بانتظار اعتماد الحكم',c.pending);
   }
   const box = $('#counts'); box.innerHTML = '';
