@@ -233,6 +233,8 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
 .cropctl #cropread{flex:1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .cropctl .btn{height:34px;font-size:12px;border-radius:9px;padding:0 10px}
+.cropsvg{position:absolute;inset:0;width:100%;height:100%;z-index:5;touch-action:none}
+.cropsvg .qpt{fill:#3ddc97;stroke:#0f172a;stroke-width:2;cursor:grab}
 .cropbox{position:absolute;border:2px dashed #3ddc97;box-shadow:0 0 0 9999px rgba(0,0,0,.5);touch-action:none;cursor:move;z-index:4}
 .cropbox .h{position:absolute;width:18px;height:18px;border-radius:50%;background:#3ddc97;border:2px solid #0f172a;touch-action:none}
 .cropbox .h.nw{left:-9px;top:-9px;cursor:nwse-resize}
@@ -323,6 +325,14 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       <div class="frame" id="frame">
         <img id="pic" alt="">
         <div class="cropview" id="cropview"></div>
+        <svg class="cropsvg" id="cropsvg" hidden>
+          <path id="cropmask" fill="rgba(0,0,0,.55)" fill-rule="evenodd" d=""></path>
+          <polygon id="croppoly" fill="rgba(61,220,151,.08)" stroke="#3ddc97" stroke-width="2"></polygon>
+          <circle class="qpt" data-i="0" r="11"></circle>
+          <circle class="qpt" data-i="1" r="11"></circle>
+          <circle class="qpt" data-i="2" r="11"></circle>
+          <circle class="qpt" data-i="3" r="11"></circle>
+        </svg>
         <div class="cropbox" id="cropbox" hidden><span class="h nw"></span><span class="h ne"></span><span class="h sw"></span><span class="h se"></span></div>
         <div class="ph" id="ph" hidden>
           <div class="ico">▢</div>
@@ -354,6 +364,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       <div class="croprow">
         <button class="modebtn on" data-mode="plain">قص عادي</button>
         <button class="modebtn" data-mode="white">علبة + خلفية بيضا</button>
+        <button class="modebtn" data-mode="quad">رباعي حر</button>
       </div>
       <div class="croprow">
         <span class="rl">تدوير</span>
@@ -453,7 +464,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.9.4';
+const APP_VERSION = '2.10.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -812,6 +823,26 @@ function imgBox(){
 function paintCropBox(){
   if (!CROPING) return;
   const b = imgBox(), c = CROPING, el = $('#cropbox');
+  const svg = $('#cropsvg');
+  if (c.mode === 'quad' && c.pts && c.pts.length === 4){
+    el.hidden = true;
+    svg.hidden = false;
+    const px = c.pts.map(p => [b.left + p[0]*b.w, b.top + p[1]*b.h]);
+    const f = $('#frame').getBoundingClientRect();
+    $('#croppoly').setAttribute('points', px.map(p=>p[0]+','+p[1]).join(' '));
+    const outer = 'M0,0 H'+f.width+' V'+f.height+' H0 Z';
+    const inner = 'M' + px.map(p=>p[0]+','+p[1]).join(' L') + ' Z';
+    $('#cropmask').setAttribute('d', outer + ' ' + inner);
+    svg.querySelectorAll('.qpt').forEach((dot,i)=>{
+      dot.setAttribute('cx', px[i][0]); dot.setAttribute('cy', px[i][1]);
+    });
+    const xs = c.pts.map(p=>p[0]), ys = c.pts.map(p=>p[1]);
+    const rr2 = $('#rotRead'); if (rr2) rr2.textContent = (c.rot || 0) + '°';
+    $('#cropread').textContent = 'رباعي · عرض ' + Math.round((Math.max(...xs)-Math.min(...xs))*100) +
+      '% · ارتفاع ' + Math.round((Math.max(...ys)-Math.min(...ys))*100) + '%';
+    return;
+  }
+  svg.hidden = true;
   el.hidden = false;
   el.style.left = (b.left + c.x*b.w) + 'px';
   el.style.top = (b.top + c.y*b.h) + 'px';
@@ -820,6 +851,19 @@ function paintCropBox(){
   const rr = $('#rotRead'); if (rr) rr.textContent = (c.rot || 0) + '°';
   $('#cropread').textContent = 'x ' + Math.round(c.x*100) + '% · y ' + Math.round(c.y*100) +
     '% · عرض ' + Math.round(c.w*100) + '% · ارتفاع ' + Math.round(c.h*100) + '%';
+}
+function startQuadDrag(e, idx){
+  e.preventDefault(); e.stopPropagation();
+  const b = imgBox(), c0 = CROPING;
+  const move = (ev)=>{
+    const x = Math.min(1, Math.max(0, (ev.clientX - b.left) / b.w));
+    const y = Math.min(1, Math.max(0, (ev.clientY - b.top) / b.h));
+    const pts = c0.pts.map((p,i)=> i===idx ? [x,y] : p);
+    CROPING = Object.assign({}, CROPING, { pts });
+    paintCropBox();
+  };
+  const up = ()=>{ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
 }
 function startCropDrag(e, mode){
   e.preventDefault(); e.stopPropagation();
@@ -929,7 +973,24 @@ async function buildProcessed(url, crop, rot, mode){
   src.width = im.naturalWidth; src.height = im.naturalHeight;
   src.getContext('2d').drawImage(im, 0, 0);
   if (rot) src = rotateCanvas(src, rot);
-  const cut = cropCanvas(src, crop);
+  let cut = cropCanvas(src, crop);
+  if ((mode === 'quad' || (crop && crop.mode === 'quad')) && crop.pts && crop.pts.length === 4){
+    const W = cut.width, H = cut.height;
+    const q = document.createElement('canvas'); q.width = W; q.height = H;
+    const g = q.getContext('2d');
+    g.beginPath();
+    crop.pts.forEach((p,i)=>{
+      const px = (p[0] - crop.x) / crop.w * W, py = (p[1] - crop.y) / crop.h * H;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    });
+    g.closePath();
+    g.clip();
+    g.drawImage(cut, 0, 0);
+    const white = document.createElement('canvas'); white.width = W; white.height = H;
+    const wg = white.getContext('2d');
+    wg.fillStyle = '#fff'; wg.fillRect(0,0,W,H); wg.drawImage(q, 0, 0);
+    cut = white;
+  }
   if (mode === 'white'){
     const r = whiteBox(cut);
     return { canvas: r.canvas, clean: r.clean };
@@ -940,8 +1001,11 @@ function openCrop(code){
   const it = BYCODE.get(code); if (!it || !it.u) return;
   const cur = V[code] && V[code].crop;
   const vv = V[code] || {};
-  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: vv.mode || 'plain' },
-    cur ? {...cur} : { x:0.06, y:0.06, w:0.88, h:0.88 });
+  const base = cur ? {...cur} : { x:0.06, y:0.06, w:0.88, h:0.88 };
+  const mode0 = vv.mode || (base.mode) || 'plain';
+  const pts0 = (base.pts && base.pts.length === 4) ? base.pts
+    : [[base.x, base.y], [base.x + base.w, base.y], [base.x + base.w, base.y + base.h], [base.x, base.y + base.h]];
+  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: mode0, pts: pts0 }, base);
   renderCard();
 }
 function closeCrop(){ CROPING = null; renderCard(); }
@@ -1263,6 +1327,9 @@ function docToVerdict(doc){
   if (f.crop && f.crop.mapValue && f.crop.mapValue.fields){
     const c = f.crop.mapValue.fields;
     v.crop = { x:+c.x.doubleValue, y:+c.y.doubleValue, w:+c.w.doubleValue, h:+c.h.doubleValue };
+    if (c.mode && c.mode.stringValue) v.crop.mode = c.mode.stringValue;
+    if (c.pts && c.pts.arrayValue && c.pts.arrayValue.values)
+      v.crop.pts = c.pts.arrayValue.values.map(p=>(p.arrayValue.values || []).map(n=>+n.doubleValue));
   }
   return { code: (doc.name || '').split('/').pop(), v };
 }
@@ -1273,8 +1340,13 @@ function verdictToDoc(v){
     at: { timestampValue: new Date(v.t || Date.now()).toISOString() }
   };
   if (v.note) fields.note = { stringValue: String(v.note).slice(0,300) };
-  if (v.crop) fields.crop = { mapValue: { fields: {
-    x:{doubleValue:v.crop.x}, y:{doubleValue:v.crop.y}, w:{doubleValue:v.crop.w}, h:{doubleValue:v.crop.h} } } };
+  if (v.crop){
+    const cf = { x:{doubleValue:v.crop.x}, y:{doubleValue:v.crop.y}, w:{doubleValue:v.crop.w}, h:{doubleValue:v.crop.h} };
+    if (v.crop.mode) cf.mode = { stringValue: v.crop.mode };
+    if (v.crop.pts && v.crop.pts.length) cf.pts = { arrayValue: { values: v.crop.pts.map(p=>({ arrayValue: { values: [
+      { doubleValue: p[0] }, { doubleValue: p[1] } ] } })) } };
+    fields.crop = { mapValue: { fields: cf } };
+  }
   return { fields };
 }
 function fsUrl(path){
@@ -1480,9 +1552,20 @@ function wire(){
     if (!CROPING) return;
     const code = CROPING.code, crop = { x:CROPING.x, y:CROPING.y, w:CROPING.w, h:CROPING.h };
     const rot = CROPING.rot || 0, mode = CROPING.mode || 'plain';
+    if (mode === 'quad' && CROPING.pts){
+      const xs = CROPING.pts.map(p=>p[0]), ys = CROPING.pts.map(p=>p[1]);
+      const bx = Math.min(...xs), by = Math.min(...ys);
+      crop.x = bx; crop.y = by;
+      crop.w = Math.max(0.02, Math.max(...xs) - bx);
+      crop.h = Math.max(0.02, Math.max(...ys) - by);
+    }
     const before = pos();
+    const CROPING_PTS_LAST = (mode === 'quad' && CROPING.pts) ? CROPING.pts.map(p=>[+p[0].toFixed(4), +p[1].toFixed(4)]) : null;
     CROPING = null;
-    decide(code, 'crop', { crop, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
+    const cropDoc = Object.assign({}, crop);
+    if (mode === 'quad' && CROPING_PTS_LAST) cropDoc.pts = CROPING_PTS_LAST;
+    if (mode !== 'plain') cropDoc.mode = mode;
+    decide(code, 'crop', { crop: cropDoc, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
     UI.code = code;
     render(); toast('انحفظ القص · شوف المعاينة قبل/بعد', true);
   };
@@ -1497,6 +1580,11 @@ function wire(){
     b.onclick = ()=>{
       if (!CROPING) return;
       CROPING.mode = b.dataset.mode;
+      if (CROPING.mode === 'quad' && (!CROPING.pts || CROPING.pts.length !== 4)){
+        const c = CROPING;
+        CROPING.pts = [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]];
+      }
+      paintCropBox();
       document.querySelectorAll('.modebtn').forEach(x=>x.classList.toggle('on', x.dataset.mode === CROPING.mode));
     };
   });
@@ -1508,6 +1596,12 @@ function wire(){
     delete V[code].crop; delete V[code].rot; delete V[code].mode;
     saveVerdicts(); queueWrite(code); render(); toast('رجع للأصل · ' + code, true);
   };
+  document.querySelectorAll('#cropsvg .qpt').forEach(dot=>{
+    dot.addEventListener('pointerdown', e=>{
+      if (!CROPING || CROPING.mode !== 'quad') return;
+      startQuadDrag(e, parseInt(dot.dataset.i, 10));
+    });
+  });
   $('#cropbox').addEventListener('pointerdown', e=>{
     const h = e.target.closest('.h');
     startCropDrag(e, h ? (h.classList.contains('nw')?'nw':h.classList.contains('ne')?'ne':h.classList.contains('sw')?'sw':'se') : 'move');
