@@ -47,6 +47,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .icon-btn.on{background:rgba(46,163,106,.2);border-color:rgba(46,163,106,.5);color:#c8ffe4}
 
 /* counters */
+.todocount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;padding:10px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(46,163,106,.18),rgba(46,163,106,.06));border:1px solid rgba(46,163,106,.45)}
+.todocount b{font-size:24px;font-weight:800;color:#7ef0bd;font-variant-numeric:tabular-nums;line-height:1}
+.todocount i{font-style:normal;font-size:12.5px;color:#c8ffe4;font-weight:700}
 .counts{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .counts::-webkit-scrollbar{display:none}
 .cnt{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:11px;
@@ -85,8 +89,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .tag.code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.05);color:var(--tx2);border:1px solid var(--line);letter-spacing:.3px}
 
 /* the frame mimics the PALDOSE drug-details image block */
-.frame{position:relative;width:min(100%,330px);aspect-ratio:1/1;margin:0 auto;background:#fff;
-  border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.frame{position:relative;width:min(100%,330px);aspect-ratio:1/1;margin:0 auto;
+  background:linear-gradient(145deg,#eef9f7,#edf5ff);
+  border:1px solid #d9eae6;border-radius:18px;overflow:hidden;display:grid;place-items:center;
+  box-shadow:inset 0 1px 0 #fff}
 .frame img{position:absolute;left:5.6px;top:5.6px;width:calc(100% - 11.2px);height:calc(100% - 11.2px);
   object-fit:contain;object-position:center;display:block;opacity:0;transition:opacity .25s}
 .frame img.ready{opacity:1}
@@ -266,6 +272,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   </header>
 
   <aside class="side">
+  <div class="todocount" id="todoCount"><b>—</b><i>لسا بدها مراجعة</i></div>
   <div class="counts" id="counts"></div>
 
   <div class="search" id="searchWrap">
@@ -396,7 +403,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.6.2';
+const APP_VERSION = '2.7.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -583,6 +590,8 @@ function renderCounts(){
     ['noimg','بدون صورة',c.noimg,'c-alt'],
     ['none','بدون فرز',c.none,'']
   ];
+  const tc = document.getElementById('todoCount');
+  if (tc) tc.querySelector('b').textContent = num(c.none);
   const box = $('#counts'); box.innerHTML = '';
   defs.forEach(([f,label,n,cls])=>{
     const b = el('button','cnt '+cls+(UI.f===f?' on':''),'<b>'+num(n)+'</b><i>'+label+'</i>');
@@ -1131,12 +1140,25 @@ async function flush(){
   } catch(e){ SYNC.status = 'err'; SYNC.err = e.message; }
   flushing = false; paintSync();
 }
+async function pushLocal(serverDocs){
+  const onServer = new Set((serverDocs || []).map(d => (d.name || '').split('/').pop()));
+  for (const code in V){
+    const v = V[code];
+    if (v && v.k && !onServer.has(code)){
+      SYNC.pending = SYNC.pending.filter(p => p.code !== code);
+      SYNC.pending.push({ code, doc: verdictToDoc(v) });
+    }
+  }
+  saveSync();
+  if (SYNC.pending.length) await flush();
+}
 async function syncNow(full){
   if (!SYNC_ON) return 0;
   SYNC.status = 'busy'; paintSync();
   try {
     const docs = (full || !SYNC.lastSync) ? await pullAll() : await pullDelta(SYNC.lastSync);
     const n = mergeDocs(docs);
+    if (full || !SYNC.lastSync) await pushLocal(docs);
     SYNC.status = 'ok'; SYNC.err = ''; saveSync(); paintSync();
     if (n){ rebuild(); render(); }
     return n;
