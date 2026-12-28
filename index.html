@@ -363,6 +363,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     </div>
     <input type="file" id="fileImport" accept=".json,.zip,application/json,application/zip" hidden>
     <div class="row">
+      <div class="grow"><b>تصفير جهازي</b><small>يمسح أحكام هذا الجهاز فقط (localStorage + IndexedDB) — ما يمس السيرفر</small></div>
+      <button class="btn sm" id="btnReset">صفّر</button>
+    </div>
+    <div class="row">
       <div class="grow"><b>اسمك</b><small id="nameInfo">—</small></div>
       <button class="btn sm" id="btnName">تغيير</button>
     </div>
@@ -406,7 +410,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1237,6 +1241,13 @@ function wire(){
   document.querySelectorAll('#sheetName [data-name]').forEach(b=>{
     b.onclick = ()=>{ setName(b.dataset.name); $('#sheetName').classList.remove('open'); paintStats(); };
   });
+  $('#btnReset').onclick = async ()=>{
+    if (!confirm('تصفير أحكام هذا الجهاز؟ (السيرفر ما بينمس)')) return;
+    try { for (const k of Object.keys(localStorage)) if (k.indexOf('prv.') === 0) localStorage.removeItem(k); } catch(e){}
+    try { sessionStorage.clear(); } catch(e){}
+    try { indexedDB.deleteDatabase('pdr2'); } catch(e){}
+    setTimeout(()=>location.reload(), 250);
+  };
   $('#btnImport').onclick = ()=> $('#fileImport').click();
   $('#fileImport').onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#btnExport').onclick = ()=>{ doExport(); };
