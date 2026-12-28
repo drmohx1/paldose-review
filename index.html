@@ -288,9 +288,9 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .cnt.c-pend.on{background:#e0a53c;color:#1a1200;border-color:transparent}
 .cnt.c-pend b{color:#ffcf6b}
 .cnt.c-pend.on b{color:#1a1200}
-.flipbtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.08);
-  color:#cfe0ff;font-size:12px;font-weight:700}
-.flipbtn.on{background:#4c7dff;color:#06121f;border-color:transparent}
+.flipbtn{flex:1;height:40px;padding:0 12px;border-radius:11px;border:1px solid rgba(120,170,255,.45);background:rgba(120,170,255,.10);
+  color:#cfe0ff;font-size:13px;font-weight:800;letter-spacing:.2px}
+.flipbtn.on{background:#4c7dff;color:#06121f;border-color:transparent;box-shadow:0 0 0 2px rgba(76,125,255,.35)}
 .cropctl #cropread{flex:1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .cropctl .btn{height:34px;font-size:12px;border-radius:9px;padding:0 10px}
 .cropsvg{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;touch-action:none}
@@ -443,8 +443,8 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
         <button class="modebtn" data-mode="quad">رباعي حر</button>
       </div>
       <div class="croprow">
-        <button class="flipbtn" id="cropFlipH">↔ قلب أفقي</button>
-        <button class="flipbtn" id="cropFlipV">↕ قلب عمودي</button>
+        <button class="flipbtn" id="cropFlipH">⇄ قلب يمين/يسار</button>
+        <button class="flipbtn" id="cropFlipV">⇅ قلب فوق/تحت</button>
       </div>
       <div class="croprow">
         <span class="rl">تدوير</span>
@@ -584,7 +584,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.17.1';
+const APP_VERSION = '2.17.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
