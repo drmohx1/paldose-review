@@ -453,7 +453,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.9.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -583,6 +583,7 @@ function decide(code, k, extra){
   if (!V[code].note && DRAFT_NOTE[code]) V[code].note = DRAFT_NOTE[code];
   if (!V[code].by) V[code].by = myName() || '';
   if (k !== 'crop') delete V[code].crop;
+  releaseClaim(code);
   UNDO = { code, prev };
   saveVerdicts();
   queueWrite(code);
@@ -600,7 +601,7 @@ function undo(){
 function matches(it, f){
   if (f === 'all') return true;
   if (f === 'noimg') return !it.u;
-  if (f === 'none') return !eff(it.c);
+  if (f === 'none') return !eff(it.c) && !claimedByOther(it.c);
   const e = eff(it.c);
   return !!e && e.k === f;
 }
@@ -700,6 +701,11 @@ function renderCard(){
   // crop preview + crop tool state
   const cv = $('#cropview'), cb = $('#cropbox');
   cv.style.display = 'none'; cv.style.backgroundImage = ''; cb.hidden = true;
+  if (claimedByOther(it.c) && !(V[it.c])){
+    toast((CLAIMS.get(it.c).by) + ' عم يراجعه هلق', false);
+  } else {
+    claimCode(it.c);
+  }
   const savedCrop = V[it.c] && V[it.c].crop;
   const editing = CROPING && CROPING.code === it.c;
   if (editing){ paintCropBox(); }
@@ -1310,6 +1316,47 @@ function mergeDocs(docs){
   if (n) saveVerdicts();
   return n;
 }
+const CLAIMS = new Map();          // code -> {by, at}
+const CLAIM_TTL = 3*60*1000;
+let claimBusy = false;
+
+function claimFresh(c){ return c && (Date.now() - (c.at||0) < CLAIM_TTL); }
+function claimedByOther(code){
+  const c = CLAIMS.get(code);
+  return !!(c && claimFresh(c) && myName() && c.by !== myName());
+}
+function claimsDoc(by){
+  return { fields: { by:{ stringValue: by }, at:{ timestampValue: new Date().toISOString() } } };
+}
+async function pullClaims(){
+  if (!SYNC_ON) return;
+  try {
+    const j = await fsFetch('/claims?pageSize=300');
+    CLAIMS.clear();
+    (j.documents||[]).forEach(d=>{
+      const code = (d.name||'').split('/').pop();
+      const f = d.fields || {};
+      const by = f.by && f.by.stringValue;
+      const at = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0;
+      if (by && claimFresh({at})) CLAIMS.set(code, { by, at });
+    });
+    render();
+  } catch(e){}
+}
+async function claimCode(code){
+  if (!SYNC_ON || !code || claimBusy) return;
+  const me = myName(); if (!me) return;
+  if (claimedByOther(code)) return;
+  claimBusy = true;
+  CLAIMS.set(code, { by: me, at: Date.now() });
+  try { await fsFetch('/claims/' + encodeURIComponent(code), { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(claimsDoc(me)) }); } catch(e){}
+  claimBusy = false;
+}
+async function releaseClaim(code){
+  if (!SYNC_ON || !code) return;
+  CLAIMS.delete(code);
+  try { await fsFetch('/claims/' + encodeURIComponent(code), { method:'DELETE' }); } catch(e){}
+}
 let flushing = false;
 function queueWrite(code){
   if (!SYNC_ON) return;
@@ -1539,6 +1586,12 @@ async function boot(){
   paintSync();
   if (!myName()) $('#sheetName').classList.add('open');
   if (SYNC_ON){
+    if (SYNC_ON){
+      setTimeout(()=>{ pullClaims(); }, 1200);
+      setInterval(()=>{ if (UI.code) claimCode(UI.code); }, 30000);
+      setInterval(()=>{ pullClaims(); }, 60000);
+      window.addEventListener('beforeunload', ()=>{ if (UI.code) releaseClaim(UI.code); });
+    }
     window.addEventListener('online', ()=>{ flush(); paintSync(); });
     window.addEventListener('offline', paintSync);
     setTimeout(()=>{ flush(); syncNow(false); }, 1200);
