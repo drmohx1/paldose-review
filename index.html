@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.2';
+const APP_VERSION = '2.16.3';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -740,7 +740,7 @@ function undo(){
 // «معتمد حكمه» = the code has a real human verdict (a verdict document), by محمد or عمر.
 // «بانتظار اعتماد الحكم» = no verdict document yet (still to be judged).
 function isNewApproved(it){
-  return !!V[it.c];
+  return !!SVC[it.c];
 }
 function tierOk(it){
   if (!UI.tier) return true;
@@ -773,11 +773,15 @@ function counts(){
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
 
-    const e = eff(it.c);
-    if (!e){ if (!claimedByOther(it.c)) c.none++; }
-    else { c[e.k]++; c.judged++; }
+    if (!claimedByOther(it.c) && !SVC[it.c]) c.none++;
   }
   // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
+  // headline numbers come from confirmed server documents only
+  for (const code in SVC){
+    const k = SVC[code] && SVC[code].k;
+    if (k) c[k] = (c[k] || 0) + 1;
+    c.judged++;
+  }
   c.pending = c.all - c.judged;
   c.approvedOld = 0;
   return c;
@@ -1690,7 +1694,17 @@ async function pullDelta(sinceMs){
   const j = await fsFetch(':runQuery', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
   return (j || []).map(x => x.document).filter(Boolean);
 }
+// SVC = the verdicts as the SERVER has them. The two headline counters read only from here,
+// so a number never moves before the write is confirmed (and never moves on its own).
+let SVC = {};
+function svcSet(docs){
+  for (const d of docs){
+    const p = docToVerdict(d);
+    if (p && p.code) SVC[p.code] = p.v;
+  }
+}
 function mergeDocs(docs){
+  svcSet(docs);
   let n = 0;
   for (const d of docs){
     const p = docToVerdict(d); if (!p || !BYCODE.has(p.code)) continue;
@@ -1778,6 +1792,7 @@ async function flush(){
       const p = SYNC.pending[0];
       await fsFetch('/verdicts/' + encodeURIComponent(p.code), { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p.doc) });
       SYNC.pending.shift(); saveSync();
+      if (V[p.code]) SVC[p.code] = V[p.code];
     }
     SYNC.status = 'ok'; SYNC.err = '';
   } catch(e){
