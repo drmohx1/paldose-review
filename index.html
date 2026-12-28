@@ -238,6 +238,9 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(46,163,106,.35);background:rgba(46,163,106,.08);
   color:#c8ffe4;font-size:12px;font-weight:700}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
+.flipbtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.08);
+  color:#cfe0ff;font-size:12px;font-weight:700}
+.flipbtn.on{background:#4c7dff;color:#06121f;border-color:transparent}
 .cropctl #cropread{flex:1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .cropctl .btn{height:34px;font-size:12px;border-radius:9px;padding:0 10px}
 .cropsvg{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;touch-action:none}
@@ -388,6 +391,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
         <button class="modebtn" data-mode="quad">رباعي حر</button>
       </div>
       <div class="croprow">
+        <button class="flipbtn" id="cropFlipH">↔ قلب أفقي</button>
+        <button class="flipbtn" id="cropFlipV">↕ قلب عمودي</button>
+      </div>
+      <div class="croprow">
         <span class="rl">تدوير</span>
         <input type="range" id="rotRange" min="-30" max="30" step="1" value="0">
         <span id="rotRead">0°</span>
@@ -491,7 +498,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.12.3';
+const APP_VERSION = '2.13.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -767,7 +774,10 @@ function renderCard(){
     const pr2 = $('#padRead'); if (pr2) pr2.textContent = (CROPING.pad || 0) + '%';
     document.querySelectorAll('.modebtn').forEach(x=>x.classList.toggle('on', (x.dataset.mode || 'plain') === (CROPING.mode || 'plain')));
     const pic = $('#pic');
-    if (pic) pic.style.transform = CROPING.rot ? ('rotate(' + CROPING.rot + 'deg) scale(0.9)') : '';
+    if (pic) pic.style.transform = picTransform();
+    const fh = $('#cropFlipH'), fv = $('#cropFlipV');
+    if (fh) fh.classList.toggle('on', !!CROPING.flipH);
+    if (fv) fv.classList.toggle('on', !!CROPING.flipV);
   } else {
     const pic = $('#pic'); if (pic) pic.style.transform = '';
   }
@@ -866,6 +876,14 @@ function imgBox(){
   const nw = pic.naturalWidth || 1, nh = pic.naturalHeight || 1;
   const s = Math.min(iw/nw, ih/nh), w = nw*s, h = nh*s;
   return { left: 5.6 + (iw-w)/2, top: 5.6 + (ih-h)/2, w, h };
+}
+function picTransform(){
+  if (!CROPING) return '';
+  let t = '';
+  if (CROPING.rot) t += 'rotate(' + CROPING.rot + 'deg) scale(0.9) ';
+  if (CROPING.flipH) t += 'scaleX(-1) ';
+  if (CROPING.flipV) t += 'scaleY(-1) ';
+  return t.trim();
 }
 function paintCropBox(){
   if (!CROPING) return;
@@ -967,6 +985,15 @@ function rotateCanvas(src, deg){
   x.drawImage(src, -src.width/2, -src.height/2);
   return cv;
 }
+function flipCanvas(src, fh, fv){
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  const g = cv.getContext('2d');
+  g.translate(fh ? src.width : 0, fv ? src.height : 0);
+  g.scale(fh ? -1 : 1, fv ? -1 : 1);
+  g.drawImage(src, 0, 0);
+  return cv;
+}
 function cropCanvas(src, c){
   const x0 = Math.round(c.x*src.width), y0 = Math.round(c.y*src.height);
   const w = Math.max(1, Math.round(c.w*src.width)), h = Math.max(1, Math.round(c.h*src.height));
@@ -1044,6 +1071,7 @@ async function buildProcessed(url, crop, rot, mode, pad){
   let src = document.createElement('canvas');
   src.width = im.naturalWidth; src.height = im.naturalHeight;
   src.getContext('2d').drawImage(im, 0, 0);
+  if (crop && (crop.flipH || crop.flipV)) src = flipCanvas(src, crop.flipH, crop.flipV);
   if (rot) src = rotateCanvas(src, rot);
   let cut = cropCanvas(src, crop);
   if ((mode === 'quad' || (crop && crop.mode === 'quad')) && crop.pts && crop.pts.length === 4){
@@ -1080,7 +1108,8 @@ function openCrop(code){
   const mode0 = vv.mode || (base.mode) || 'plain';
   const pts0 = (base.pts && base.pts.length === 4) ? base.pts
     : [[base.x, base.y], [base.x + base.w, base.y], [base.x + base.w, base.y + base.h], [base.x, base.y + base.h]];
-  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: mode0, pts: pts0, pad: (base.pad || 0) }, base);
+  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: mode0, pts: pts0, pad: (base.pad || 0),
+    flipH: !!base.flipH, flipV: !!base.flipV }, base);
   renderCard();
 }
 function closeCrop(){ CROPING = null; renderCard(); }
@@ -1088,7 +1117,7 @@ function applyCropPreview(url, c, vd){
   const v = $('#cropview');
   const mode = (vd && vd.mode) || 'plain', rot = (vd && vd.rot) || 0;
   const pad = (c && c.pad) || (vd && vd.pad) || 0;
-  if (mode === 'white' || rot || pad || mode === 'quad'){
+  if (mode === 'white' || rot || pad || mode === 'quad' || (c && (c.flipH || c.flipV))){
     v.style.display = 'block';
     v.style.backgroundImage = '';
     v.style.backgroundSize = 'contain';
@@ -1404,6 +1433,8 @@ function docToVerdict(doc){
     const c = f.crop.mapValue.fields;
     v.crop = { x:+c.x.doubleValue, y:+c.y.doubleValue, w:+c.w.doubleValue, h:+c.h.doubleValue };
     if (c.mode && c.mode.stringValue) v.crop.mode = c.mode.stringValue;
+    if (c.flipH && c.flipH.booleanValue) v.crop.flipH = true;
+    if (c.flipV && c.flipV.booleanValue) v.crop.flipV = true;
     if (c.pts && c.pts.arrayValue && c.pts.arrayValue.values)
       v.crop.pts = c.pts.arrayValue.values.map(p=>(p.arrayValue.values || []).map(n=>+n.doubleValue));
   }
@@ -1419,6 +1450,8 @@ function verdictToDoc(v){
   if (v.crop){
     const cf = { x:{doubleValue:v.crop.x}, y:{doubleValue:v.crop.y}, w:{doubleValue:v.crop.w}, h:{doubleValue:v.crop.h} };
     if (v.crop.mode) cf.mode = { stringValue: v.crop.mode };
+    if (v.crop.flipH) cf.flipH = { booleanValue: true };
+    if (v.crop.flipV) cf.flipV = { booleanValue: true };
     if (v.crop.pts && v.crop.pts.length) cf.pts = { arrayValue: { values: v.crop.pts.map(p=>({ arrayValue: { values: [
       { doubleValue: p[0] }, { doubleValue: p[1] } ] } })) } };
     fields.crop = { mapValue: { fields: cf } };
@@ -1658,14 +1691,29 @@ function wire(){
     const before = pos();
     const CROPING_PTS_LAST = (mode === 'quad' && CROPING.pts) ? CROPING.pts.map(p=>[+p[0].toFixed(4), +p[1].toFixed(4)]) : null;
     const CROPING_PAD_LAST = CROPING.pad || 0;
+    const FLIP_H = !!CROPING.flipH, FLIP_V = !!CROPING.flipV;
     CROPING = null;
     const cropDoc = Object.assign({}, crop);
     if (mode === 'quad' && CROPING_PTS_LAST) cropDoc.pts = CROPING_PTS_LAST;
     if (mode !== 'plain') cropDoc.mode = mode;
     if (CROPING_PAD_LAST) cropDoc.pad = CROPING_PAD_LAST;
+    if (FLIP_H) cropDoc.flipH = true;
+    if (FLIP_V) cropDoc.flipV = true;
     decide(code, 'crop', { crop: cropDoc, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
     UI.code = code;
     render(); toast('انحفظ القص · شوف المعاينة قبل/بعد', true);
+  };
+  $('#cropFlipH').onclick = ()=>{
+    if (!CROPING) return;
+    CROPING.flipH = !CROPING.flipH;
+    const b = $('#cropFlipH'); if (b) b.classList.toggle('on', CROPING.flipH);
+    const pic = $('#pic'); if (pic) pic.style.transform = picTransform();
+  };
+  $('#cropFlipV').onclick = ()=>{
+    if (!CROPING) return;
+    CROPING.flipV = !CROPING.flipV;
+    const b = $('#cropFlipV'); if (b) b.classList.toggle('on', CROPING.flipV);
+    const pic = $('#pic'); if (pic) pic.style.transform = picTransform();
   };
   $('#padRange').oninput = (e)=>{
     if (!CROPING) return;
@@ -1676,7 +1724,7 @@ function wire(){
     if (!CROPING) return;
     CROPING.rot = parseInt(e.target.value, 10) || 0;
     const pic = $('#pic');
-    pic.style.transform = CROPING.rot ? ('rotate(' + CROPING.rot + 'deg) scale(0.9)') : '';
+    pic.style.transform = picTransform();
     paintCropBox();
   };
   document.querySelectorAll('.modebtn').forEach(b=>{
