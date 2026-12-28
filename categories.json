@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-28T15:30:00+02:00",
+ "generated_at": "2026-12-28T15:35:00+02:00",
  "note": "تصنيف كل الأكواد (٣٩١١) بخمس فئات — عرض فقط، ما بيغيّر أي حالة؛ ٢٦ كود انتقل لتحت المراجعة بعد استبدال صورته بكتالوج القدس ٢٨/١٢",
  "labels": {
   "cat-approved": "معتمد",
@@ -10,9 +10,9 @@
  },
  "counts": {
   "cat-approved": 2201,
-  "cat-review": 784,
+  "cat-review": 785,
   "cat-noreal": 694,
-  "cat-fix": 231,
+  "cat-fix": 230,
   "cat-final": 1
  },
  "total": 3911,
@@ -1034,7 +1034,7 @@
   "PD-001015": "cat-approved",
   "PD-001016": "cat-approved",
   "PD-001017": "cat-noreal",
-  "PD-001018": "cat-fix",
+  "PD-001018": "cat-review",
   "PD-001019": "cat-noreal",
   "PD-001020": "cat-noreal",
   "PD-001021": "cat-approved",
