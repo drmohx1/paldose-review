@@ -162,6 +162,17 @@ async function loadPending(){
   }catch(e){}
 }
 
+/* the five-category classification (categories.json): display only, never changes a state */
+let CATEGORIES = { counts:{}, codes:{}, labels:{}, total:0 };
+async function loadCategories(){
+  try{
+    const r = await fetch('categories.json?v=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    CATEGORIES = { counts: j.counts || {}, codes: j.codes || {}, labels: j.labels || {}, total: j.total || 0 };
+  }catch(e){}
+}
+
 async function loadRecent(){
   for (const f of ['review.json','recent.json']){
     try{
@@ -231,6 +242,7 @@ function rebuildOrder(keepPos){
       if (UI.filter === 'pending'){ if (it.state === 'pending') ORDER.push(i); }
       else if (UI.filter === 'photos'){ if (it.state === 'photograph') ORDER.push(i); }
       else if (UI.filter === 'generated'){ if (it.state === 'generated') ORDER.push(i); }
+      else if (UI.filter.indexOf('cat-') === 0){ if (CATEGORIES.codes[it.code] === UI.filter) ORDER.push(i); }
       else ORDER.push(i);
     }
   }
@@ -267,9 +279,11 @@ function nextUndecided(from){
 function currentItem(){ return ORDER.length && POS >= 0 && POS < ORDER.length ? DATA.items[ORDER[POS]] : null; }
 function itemByCode(code){ return DATA ? DATA.items.find(i => i.code === code) || null : null; }
 function countNoun(){
+  if (UI.filter.indexOf('cat-') === 0) return 'كود بالفئة';
   return UI.filter === 'pending' ? 'صورة بالدفعة الجديدة' : UI.filter === 'generated' ? 'صورة مولّدة' : UI.filter === 'recent' ? 'صورة للمراجعة' : UI.filter === 'photos' ? 'صورة حقيقية' : 'صورة';
 }
 function filterLabel(){
+  if (UI.filter.indexOf('cat-') === 0) return CATEGORIES.labels[UI.filter] || 'فئة';
   return UI.filter === 'pending' ? 'الدفعة الجديدة'
        : UI.filter === 'recent' ? 'للمراجعة'
        : UI.filter === 'photos' ? 'الصور الحقيقية'
@@ -594,7 +608,8 @@ function paintStats(){
   $('#hint').textContent = decidedNow
     ? (it0.code + ' محكوم سابقاً: ' + (decidedNow.s === 'a' ? 'معتمد' : 'مرفوض') + ' · اضغط تراجع لتغييره')
     : (c.filterTotal
-        ? (UI.filter === 'pending' ? 'الدفعة الجديدة · سواب يمين = اعتماد · سواب يسار = رفض'
+        ? (UI.filter.indexOf('cat-') === 0 ? 'فئة للعرض والمراجعة · سواب يمين = اعتماد · سواب يسار = رفض'
+           : UI.filter === 'pending' ? 'الدفعة الجديدة · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'recent' ? 'جديد · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'generated' ? 'مولّدة · سواب يمين = اعتماد · سواب يسار = رفض'
            : UI.filter === 'photos' ? 'سواب يمين = اعتماد · سواب يسار = رفض' : 'كل الصور اللي إلها رابط · سواب يمين/يسار')
@@ -1152,6 +1167,7 @@ async function boot(){
   await loadDecided();
   await loadDecisionLists();
   await loadPending();
+  await loadCategories();
   await loadRecent();
   await loadDrugs();
   const recovered = await recoverDecisions();   // runs even when localStorage came back empty
@@ -1212,6 +1228,11 @@ async function boot(){
     if (UI.filter === b.dataset.f) return;
     UI.filter = b.dataset.f; saveUI(); rebuildOrder(false); paint(); paintMenu();
   });
+  const sc = $('#segCats');
+  if (sc) sc.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (UI.filter === b.dataset.f) return;
+    UI.filter = b.dataset.f; saveUI(); rebuildOrder(false); paint(); paintMenu();
+  });
   $('#btnJump').onclick = jump;
   $('#btnRefresh').onclick = () => { closeSheet('menu'); refreshFromServer(false); };
   $('#jumpCode').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
@@ -1247,7 +1268,14 @@ async function boot(){
 
 function paintMenu(){
   $('#segFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
-  $('#filterNote').textContent = UI.filter === 'pending'
+  const sc = $('#segCats');
+  if (sc){
+    sc.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filter));
+    sc.querySelectorAll('.catn').forEach(n => { const v = CATEGORIES.counts[n.dataset.c]; n.textContent = (v == null ? '—' : '(' + Number(v).toLocaleString('en-US') + ')'); });
+  }
+  $('#filterNote').textContent = UI.filter.indexOf('cat-') === 0
+    ? (CATEGORIES.labels[UI.filter] || 'فئة') + ' — تصنيف عرض بس، ما بيغيّر حالة ولا صورة. (' + filterCount().toLocaleString('en-US') + ' كود)'
+    : UI.filter === 'pending'
     ? 'الدفعة الجديدة — صور لسا مش منشورة عالموقع. سواب يمين = موافق عليها، سواب يسار = رفض مع السبب. (' + filterCount().toLocaleString('en-US') + ')'
     : UI.filter === 'recent'
     ? 'كل اللي إله صورة ولسا ما انحكم — الجداد أول. محمّل ' + filterCount().toLocaleString('en-US') +

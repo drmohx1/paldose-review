@@ -1,8 +1,8 @@
 /* PALDOSE review PWA — service worker */
-const SHELL = 'pdr-shell-v23';
+const SHELL = 'pdr-shell-v24';
 const IMGS  = 'pdr-imgs-v1';
-const ASSETS = ['./', './index.html', './app.js?v=40', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './pending.json'];
+const ASSETS = ['./', './index.html', './app.js?v=42', './manifest.webmanifest',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './pending.json', './categories.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
