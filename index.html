@@ -218,7 +218,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   .counts{flex-wrap:wrap;overflow:visible;padding-bottom:4px}
   .stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"head head" "frame info";gap:14px 18px}
   .cardhead{grid-area:head;margin-bottom:0}
-  .stage .frame{grid-area:frame;width:100%;max-width:none}
+  .stage .frame{grid-area:frame;width:min(100%,52vh);max-width:none;margin:0 auto}
   .stage .cinfo{grid-area:info;margin:0}
   .vb{grid-template-columns:repeat(3,1fr)}
   .keys{display:block;margin-top:10px;font-size:11px;color:var(--tx3);line-height:1.8}
@@ -350,7 +350,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.4.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
