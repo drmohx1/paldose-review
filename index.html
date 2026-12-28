@@ -211,17 +211,35 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .cropview{position:absolute;inset:5.6px;background-repeat:no-repeat;border-radius:10px;display:none}
 .keys{display:none}
 @media (min-width:1024px){
-  .app{max-width:1180px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"hdr hdr" "side main";gap:16px 20px;align-items:start}
-  .hdr{grid-area:hdr}
-  .side{grid-area:side;position:sticky;top:14px}
-  .main{grid-area:main;min-width:0}
+  html,body{height:100%;overflow:hidden}
+  .app{max-width:1180px;height:100dvh;display:grid;grid-template-columns:296px minmax(0,1fr);
+       grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hdr hdr" "side main";
+       gap:10px 18px;padding:10px 16px;align-items:stretch;margin:0 auto}
+  .hdr{grid-area:hdr;padding:0}
+  .side{grid-area:side;position:static;min-height:0;overflow:auto;padding-bottom:4px}
   .counts{flex-wrap:wrap;overflow:visible;padding-bottom:4px}
-  .stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"head head" "frame info";gap:14px 18px}
-  .cardhead{grid-area:head;margin-bottom:0}
-  .stage .frame{grid-area:frame;width:min(100%,52vh);max-width:none;margin:0 auto}
-  .stage .cinfo{grid-area:info;margin:0}
-  .vb{grid-template-columns:repeat(3,1fr)}
-  .keys{display:block;margin-top:10px;font-size:11px;color:var(--tx3);line-height:1.8}
+  .main{grid-area:main;min-width:0;min-height:0;overflow:hidden;position:relative;
+        display:flex;flex-direction:column;gap:8px}
+  .stage{flex:1 1 auto;min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 320px;
+         grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head" "frame info";gap:8px 16px;margin:0;overflow:hidden}
+  .cardhead{grid-area:head;margin:0}
+  .stage .frame{grid-area:frame;width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:1/1;margin:0 auto}
+  .stage .cinfo{grid-area:info;margin:0;min-height:0;overflow:auto}
+  .vb{grid-template-columns:repeat(3,1fr);margin:0;flex:0 0 auto}
+  .vbtn{min-height:42px}
+  .vnote{margin:0;flex:0 0 auto}
+  .notewrap{position:relative;margin:0;flex:0 0 auto;z-index:5}
+  .notewrap textarea{height:40px;min-height:40px;max-height:40px;resize:none;padding:8px 12px}
+  .notewrap:focus-within textarea{position:absolute;left:0;right:0;bottom:0;height:170px;max-height:170px;
+      background:#0b1a13;box-shadow:0 16px 44px rgba(0,0,0,.6);z-index:30}
+  .cropctl{margin:0;flex:0 0 auto}
+  .cropctl.on{position:absolute;left:10px;right:10px;bottom:56px;z-index:40;margin:0;background:#0b1a13;
+      box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  .nav{flex:0 0 auto}
+  .nav button{min-height:42px}
+  .foot{margin:0;flex:0 0 auto}
+  #gridView{flex:1 1 auto;min-height:0;overflow:auto}
+  .keys{display:block;margin-top:6px;font-size:10.5px;color:var(--tx3);line-height:1.7}
 }
 @media (min-width:1440px){
   .app{max-width:1340px;grid-template-columns:320px minmax(0,1fr)}
@@ -372,7 +390,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1011,7 +1029,8 @@ async function importFile(file){
 }
 
 /* ================= shared sync (Firestore REST, no SDK) ================= */
-const FB = { apiKey: '', projectId: 'paldose-review' };   // ← يلصق الكونفيغ هون بس
+const FB = { apiKey: 'AIzaSyBZxmiBDquf6XvHRzgGdeEtucSdoi-RCLg', projectId: 'paldose-sort',
+  authDomain: 'paldose-sort.firebaseapp.com', appId: '1:732163505751:web:4a327fa4143a1b13a76d12' };
 const SYNC_ON = !!(FB.apiKey && FB.projectId);
 const LS_SYNC = 'prv.sync.v1', LS_NAME = 'prv.name';
 const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: '' };
