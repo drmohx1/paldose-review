@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.4';
+const APP_VERSION = '2.16.5';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1823,9 +1823,11 @@ async function syncNow(full){
   if (!SYNC_ON) return 0;
   SYNC.status = 'busy'; paintSync();
   try {
-    const docs = (full || !SYNC.lastSync) ? await pullAll() : await pullDelta(SYNC.lastSync);
+    // the counters must show what the server has: always do one full pull per session
+    const needFull = full || !SYNC.lastSync || !Object.keys(SVC).length;
+    const docs = needFull ? await pullAll() : await pullDelta(SYNC.lastSync);
     const n = mergeDocs(docs);
-    if (full || !SYNC.lastSync) await pushLocal(docs);
+    if (needFull) await pushLocal(docs);
     SYNC.status = 'ok'; SYNC.err = ''; saveSync(); paintSync();
     rebuild(); render();   // the headline counters come from the server docs, so always repaint after a pull
     return n;
