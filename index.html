@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.1';
+const APP_VERSION = '2.16.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1625,7 +1625,7 @@ const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: 
 function loadSync(){ const s = lsGet(LS_SYNC, null) || {}; SYNC.lastSync = s.lastSync || 0; SYNC.pending = s.pending || []; }
 function saveSync(){ lsSet(LS_SYNC, { lastSync: SYNC.lastSync, pending: SYNC.pending }); }
 function myName(){ try { return localStorage.getItem(LS_NAME) || ''; } catch(e){ return ''; } }
-function setName(n){ try { localStorage.setItem(LS_NAME, n); } catch(e){} paintSync(); }
+function setName(n){ try { localStorage.setItem(LS_NAME, n); } catch(e){} paintSync(); setTimeout(()=>{ flush(); }, 200); }
 
 function docToVerdict(doc){
   const f = doc.fields || {}, cat = f.cat && f.cat.stringValue;
@@ -1759,6 +1759,12 @@ function queueWrite(code){
   if (!SYNC_ON) return;
   const v = V[code]; if (!v) return;
   if (!v.by) v.by = myName() || '';
+  if (!v.by){                       // Firestore only accepts محمد / عمر — ask before writing
+    const sn = document.getElementById('sheetName');
+    if (sn) sn.classList.add('open');
+    toast('اختار اسمك أول عشان ينحفظ الحكم', false);
+    return;
+  }
   SYNC.pending = SYNC.pending.filter(p => p.code !== code);
   SYNC.pending.push({ code, doc: verdictToDoc(v) });
   saveSync(); flush(); paintSync();
@@ -1774,7 +1780,16 @@ async function flush(){
       SYNC.pending.shift(); saveSync();
     }
     SYNC.status = 'ok'; SYNC.err = '';
-  } catch(e){ SYNC.status = 'err'; SYNC.err = e.message; }
+  } catch(e){
+    SYNC.status = 'err'; SYNC.err = e.message;
+    const now = Date.now();
+    if (!flush.lastToast || now - flush.lastToast > 8000){
+      flush.lastToast = now;
+      toast('ما قدرنا نحفظ الحكم على السيرفر — محفوظ على جهازك، رح نعيد المحاولة', false);
+    }
+    clearTimeout(flush.retry);
+    flush.retry = setTimeout(()=>{ flushing = false; flush(); }, 12000);
+  }
   flushing = false; paintSync();
 }
 async function pushLocal(serverDocs){
@@ -1806,7 +1821,7 @@ function paintSync(){
   if (!SYNC_ON){ elx.textContent = 'الحفظ محلي فقط (المزامنة لسا ما انربطت)'; return; }
   const q = SYNC.pending.length ? ' · ' + SYNC.pending.length + ' بالطابور' : '';
   const who = myName() ? ' · ' + myName() : '';
-  const st = SYNC.status === 'busy' ? 'عم يزامن…' : SYNC.status === 'err' ? 'الحفظ محلي — المزامنة لسا مش مفعّلة' :
+  const st = SYNC.status === 'busy' ? 'عم يزامن…' : SYNC.status === 'err' ? 'فشل الحفظ — محفوظ على جهازك' :
     (navigator.onLine === false ? 'بلا نت — بينحفظ محلي وبيزامن لما يرجع' : 'متزامن');
   elx.textContent = st + q + who;
 }
@@ -1888,7 +1903,16 @@ function wire(){
     const code = UI.code;
     const it = BYCODE.get(code);
     if (!it) return;
-    if (!it.u){ toast('هذا الكود بلا صورة — حكمه «بحث عن بديل» بس', false); return; }
+    // a code with no real image can only be "بحث عن بديل" — it still counts as judged
+    if (!it.u){
+      const hadV = !!V[code];
+      if (!hadV){ decide(code, 'alt', null); renderCounts(); }
+      const nx = ORDER[p + 1] || null;
+      if (nx) UI.code = nx;
+      saveUI(); render();
+      if (!hadV) toast('بحث عن بديل · ' + code + ' — انتقل لـ«معتمد حكمه»', true);
+      return;
+    }
     const v = V[code];
     const already = !!(v && v.k === 'approved');
     const crop = v && v.crop;
@@ -2122,6 +2146,7 @@ async function boot(){
   }
   checkVersion();
   setInterval(checkVersion, 5*60*1000);
+  setInterval(()=>{ if (SYNC.pending.length && SYNC.status !== 'err') flush(); }, 20000);
   document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkVersion(); });
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
