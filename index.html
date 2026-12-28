@@ -54,6 +54,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .balbl{font-size:10px;color:var(--tx3);font-weight:700}
 .baimg{width:64px;height:64px;border-radius:10px;background:#fff center/contain no-repeat;border:1px solid var(--line)}
 .babtns{display:flex;flex-direction:column;gap:6px;margin-inline-start:auto}
+.verchip{font-size:10.5px;color:var(--tx3);margin:2px 0 0;direction:ltr;font-variant-numeric:tabular-nums}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);z-index:95;display:flex;gap:10px;
   align-items:center;background:#12331f;border:1px solid rgba(46,163,106,.6);color:#c8ffe4;border-radius:14px;
   padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -238,7 +239,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
 .cropctl #cropread{flex:1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .cropctl .btn{height:34px;font-size:12px;border-radius:9px;padding:0 10px}
-.cropsvg{position:absolute;inset:0;width:100%;height:100%;z-index:5;touch-action:none}
+.cropsvg{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;touch-action:none}
+.qpts{position:absolute;inset:0;z-index:6;touch-action:none}
+.qpts[hidden]{display:none}
+.qpt2{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:#3ddc97;border:3px solid #0f172a;box-shadow:0 0 0 2px rgba(61,220,151,.35);touch-action:none}
 .cropsvg .qpt{fill:#3ddc97;stroke:#0f172a;stroke-width:2;cursor:grab}
 .cropbox{position:absolute;border:2px dashed #3ddc97;box-shadow:0 0 0 9999px rgba(0,0,0,.5);touch-action:none;cursor:move;z-index:4}
 .cropbox .h{position:absolute;width:18px;height:18px;border-radius:50%;background:#3ddc97;border:2px solid #0f172a;touch-action:none}
@@ -294,6 +299,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     <div class="titles">
       <h1><span>PALDOSE</span> · فرز الصور</h1>
       <p id="srcLine">عم نحمّل البيانات…</p>
+      <p class="verchip" id="verChip">v—</p>
     </div>
     <button class="icon-btn" id="btnView" title="قائمة / بطاقة">▦</button>
     <button class="icon-btn" id="btnMenu" title="القائمة">☰</button>
@@ -338,6 +344,10 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
           <circle class="qpt" data-i="2" r="11"></circle>
           <circle class="qpt" data-i="3" r="11"></circle>
         </svg>
+        <div class="qpts" id="qpts" hidden>
+          <span class="qpt2" data-i="0"></span><span class="qpt2" data-i="1"></span>
+          <span class="qpt2" data-i="2"></span><span class="qpt2" data-i="3"></span>
+        </div>
         <div class="cropbox" id="cropbox" hidden><span class="h nw"></span><span class="h ne"></span><span class="h sw"></span><span class="h se"></span></div>
         <div class="ph" id="ph" hidden>
           <div class="ico">▢</div>
@@ -475,7 +485,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.11.0';
+const APP_VERSION = '2.11.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -591,6 +601,10 @@ async function loadAll(){
 }
 
 function setStatus(t){ $('#srcLine').textContent = t; }
+function paintVersion(){
+  const v = document.getElementById('verChip');
+  if (v) v.textContent = 'v' + APP_VERSION;
+}
 
 /* ---------- verdicts ---------- */
 function eff(code){
@@ -849,13 +863,22 @@ function paintCropBox(){
     svg.querySelectorAll('.qpt').forEach((dot,i)=>{
       dot.setAttribute('cx', px[i][0]); dot.setAttribute('cy', px[i][1]);
     });
+    const qp = $('#qpts');
+    if (qp){
+      qp.hidden = false;
+      qp.querySelectorAll('.qpt2').forEach((h,i)=>{
+        h.style.left = px[i][0] + 'px';
+        h.style.top = px[i][1] + 'px';
+      });
+    }
     const xs = c.pts.map(p=>p[0]), ys = c.pts.map(p=>p[1]);
     const rr2 = $('#rotRead'); if (rr2) rr2.textContent = (c.rot || 0) + '°';
-    $('#cropread').textContent = 'رباعي · عرض ' + Math.round((Math.max(...xs)-Math.min(...xs))*100) +
+    $('#cropread').textContent = 'رباعي: ٤ نقاط · عرض ' + Math.round((Math.max(...xs)-Math.min(...xs))*100) +
       '% · ارتفاع ' + Math.round((Math.max(...ys)-Math.min(...ys))*100) + '%';
     return;
   }
   svg.hidden = true;
+  const qp0 = $('#qpts'); if (qp0) qp0.hidden = true;
   el.hidden = false;
   el.style.left = (b.left + c.x*b.w) + 'px';
   el.style.top = (b.top + c.y*b.h) + 'px';
@@ -1634,9 +1657,11 @@ function wire(){
     b.onclick = ()=>{
       if (!CROPING) return;
       CROPING.mode = b.dataset.mode;
-      if (CROPING.mode === 'quad' && (!CROPING.pts || CROPING.pts.length !== 4)){
+      if (CROPING.mode === 'quad'){
         const c = CROPING;
-        CROPING.pts = [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]];
+        const okPts = c.pts && c.pts.length === 4 && c.pts.every(p=>p && isFinite(p[0]) && isFinite(p[1]));
+        if (!okPts) CROPING.pts = [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]];
+        if (!CROPING.pts) CROPING.pts = [[0.1,0.1],[0.9,0.1],[0.9,0.9],[0.1,0.9]];
       }
       paintCropBox();
       document.querySelectorAll('.modebtn').forEach(x=>x.classList.toggle('on', x.dataset.mode === CROPING.mode));
@@ -1650,6 +1675,12 @@ function wire(){
     delete V[code].crop; delete V[code].rot; delete V[code].mode;
     saveVerdicts(); queueWrite(code); render(); toast('رجع للأصل · ' + code, true);
   };
+  document.querySelectorAll('#qpts .qpt2').forEach(dot=>{
+    dot.addEventListener('pointerdown', e=>{
+      if (!CROPING || CROPING.mode !== 'quad') return;
+      startQuadDrag(e, parseInt(dot.dataset.i, 10));
+    });
+  });
   document.querySelectorAll('#cropsvg .qpt').forEach(dot=>{
     dot.addEventListener('pointerdown', e=>{
       if (!CROPING || CROPING.mode !== 'quad') return;
