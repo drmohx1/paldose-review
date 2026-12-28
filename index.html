@@ -560,7 +560,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.1';
+const APP_VERSION = '2.15.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -714,9 +714,10 @@ function undo(){
 }
 
 /* ---------- filter / order ---------- */
+// «معتمد حكمه» = the code has a real human verdict (a verdict document), by محمد or عمر.
+// «بانتظار اعتماد الحكم» = no verdict document yet (still to be judged).
 function isNewApproved(it){
-  const v = V[it.c];
-  return !!(v && v.k === 'approved');
+  return !!V[it.c];
 }
 function tierOk(it){
   if (!UI.tier) return true;
@@ -745,7 +746,7 @@ function rebuild(keep){
 }
 function pos(){ return UI.code ? ORDER.indexOf(UI.code) : -1; }
 function counts(){
-  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0, approvedNew:0, approvedOld:0 };
+  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0, approvedNew:0, approvedOld:0, judged:0 };
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
 
@@ -754,10 +755,11 @@ function counts(){
     else {
       c[e.k]++;
       if (e.k === 'approved'){ if (V[it.c]) c.approvedNew++; else c.approvedOld++; }
+      if (V[it.c]) c.judged++;
     }
   }
   // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
-  c.pending = c.all - c.approvedNew;
+  c.pending = c.all - c.judged;
   return c;
 }
 
@@ -791,7 +793,7 @@ function renderCounts(){
       b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
       tb.appendChild(b);
     };
-    mk('approved','ok','معتمد حكمه',c.approvedNew);
+    mk('approved','ok','معتمد حكمه',c.judged);
     mk('pending','pend','بانتظار اعتماد الحكم',c.pending);
   }
   const box = $('#counts'); box.innerHTML = '';
