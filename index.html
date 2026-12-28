@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.3';
+const APP_VERSION = '2.15.4';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -996,6 +996,7 @@ function pick(k){
   if (!it.u && k !== 'alt') return;
   if (k === 'crop' && !(CROPING && CROPING.code === it.c)){ openCrop(it.c); return; }
   const before = pos();
+  const wasJudged = !!V[it.c];
   CROPING = null;
   decide(it.c, k, k === 'crop' && V[it.c] && V[it.c].crop ? { crop: V[it.c].crop } : null);
   renderCounts();
@@ -1011,7 +1012,10 @@ function pick(k){
   }
   if (nextCode) UI.code = nextCode;
   render();
-  toast(KLABEL[k] + ' · ' + it.c, true);
+  // an inherited (old-sort) approval becomes a human verdict the moment we press a verdict:
+  // it leaves «معتمد سابقاً — بحاجة لتأكيد» and counts under «معتمد حكمه».
+  const wasOld = !wasJudged && k === 'approved';
+  toast(KLABEL[k] + ' · ' + it.c + (wasOld ? ' — انتقل لـ«معتمد حكمه»' : ''), true);
 }
 
 const KEYMAP = { '1':'approved','2':'rejected','3':'crop','4':'bg','5':'watermark','6':'alt' };
