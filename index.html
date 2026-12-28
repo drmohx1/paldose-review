@@ -231,8 +231,8 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .cropctl.on{display:flex}
 .croprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .croprow .rl{font-size:11.5px;color:#9fe7c6}
-.croprow #rotRange{flex:1;min-width:110px;accent-color:#2ea36a}
-.croprow #rotRead{font-size:11.5px;min-width:34px;text-align:center;direction:ltr}
+.croprow #rotRange,.croprow #padRange{flex:1;min-width:110px;accent-color:#2ea36a}
+.croprow #rotRead,.croprow #padRead{font-size:11.5px;min-width:34px;text-align:center;direction:ltr}
 .modebtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(46,163,106,.35);background:rgba(46,163,106,.08);
   color:#c8ffe4;font-size:12px;font-weight:700}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
@@ -376,6 +376,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
         <input type="range" id="rotRange" min="-30" max="30" step="1" value="0">
         <span id="rotRead">0°</span>
       </div>
+      <div class="croprow">
+        <span class="rl">هامش أبيض</span>
+        <input type="range" id="padRange" min="0" max="25" step="1" value="0">
+        <span id="padRead">0%</span>
+      </div>
       <div class="croprow"><span id="cropread">—</span></div>
       <div class="croprow">
         <button class="btn sm" id="cropReset">صفّر</button>
@@ -470,7 +475,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.10.4';
+const APP_VERSION = '2.11.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -731,6 +736,8 @@ function renderCard(){
   $('#cropctl').classList.toggle('on', !!editing);
   if (editing){
     const rs = $('#rotRange'); if (rs) rs.value = CROPING.rot || 0;
+    const ps = $('#padRange'); if (ps) ps.value = CROPING.pad || 0;
+    const pr2 = $('#padRead'); if (pr2) pr2.textContent = (CROPING.pad || 0) + '%';
     document.querySelectorAll('.modebtn').forEach(x=>x.classList.toggle('on', (x.dataset.mode || 'plain') === (CROPING.mode || 'plain')));
     const pic = $('#pic');
     if (pic) pic.style.transform = CROPING.rot ? ('rotate(' + CROPING.rot + 'deg) scale(0.9)') : '';
@@ -786,7 +793,7 @@ function renderBA(it, editing){
   $('#baBefore').style.backgroundImage = 'url("' + (THUMB_BASE + it.c + '.jpg') + '")';
   const after = $('#baAfter');
   after.style.backgroundImage = '';
-  buildProcessed(it.u, v.crop, v.rot || 0, v.mode || 'plain').then(r=>{
+  buildProcessed(it.u, v.crop, v.rot || 0, v.crop.mode || v.mode || 'plain', v.crop.pad || 0).then(r=>{
     if (UI.code !== it.c) return;
     after.style.backgroundImage = 'url("' + r.canvas.toDataURL('image/jpeg', 0.9) + '")';
   }).catch(()=>{});
@@ -918,8 +925,8 @@ function cropCanvas(src, c){
   cv.getContext('2d').drawImage(src, x0, y0, w, h, 0, 0, w, h);
   return cv;
 }
-function fitWhite(src){
-  const S = 1000, M = Math.round(S*0.06), box = S - 2*M;
+function fitWhite(src, pad){
+  const S = 1000, M = Math.round(S*(0.06 + (pad||0)/100)), box = S - 2*M;
   const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
   const g = cv.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
@@ -928,7 +935,7 @@ function fitWhite(src){
   g.drawImage(src, Math.round((S-dw)/2), Math.round((S-dh)/2), dw, dh);
   return cv;
 }
-function whiteBox(src){
+function whiteBox(src, pad){
   const W = src.width, H = src.height;
   const d = src.getContext('2d').getImageData(0,0,W,H).data;
   const cor = [[0,0],[W-1,0],[0,H-1],[W-1,H-1]];
@@ -974,7 +981,7 @@ function whiteBox(src){
     out.data[di] = d[si*4]; out.data[di+1] = d[si*4+1]; out.data[di+2] = d[si*4+2]; out.data[di+3] = 255;
   }
   cx.putImageData(out, 0, 0);
-  const S = 1000, M = Math.round(S*0.06), box = S - 2*M;
+  const S = 1000, M = Math.round(S*(0.06 + (pad||0)/100)), box = S - 2*M;
   const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
   const g = cv.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
@@ -983,7 +990,7 @@ function whiteBox(src){
   g.drawImage(cut, Math.round((S-dw)/2), Math.round((S-dh)/2), dw, dh);
   return { canvas: cv, clean };
 }
-async function buildProcessed(url, crop, rot, mode){
+async function buildProcessed(url, crop, rot, mode, pad){
   const im = await loadImg(url);
   let src = document.createElement('canvas');
   src.width = im.naturalWidth; src.height = im.naturalHeight;
@@ -1005,11 +1012,14 @@ async function buildProcessed(url, crop, rot, mode){
     const white = document.createElement('canvas'); white.width = W; white.height = H;
     const wg = white.getContext('2d');
     wg.fillStyle = '#fff'; wg.fillRect(0,0,W,H); wg.drawImage(q, 0, 0);
-    cut = fitWhite(white);
+    cut = fitWhite(white, pad || (crop && crop.pad) || 0);
   }
   if (mode === 'white'){
-    const r = whiteBox(cut);
+    const r = whiteBox(cut, pad || (crop && crop.pad) || 0);
     return { canvas: r.canvas, clean: r.clean };
+  }
+  if (pad || (crop && crop.pad)){
+    return { canvas: fitWhite(cut, pad || (crop && crop.pad) || 0), clean: true };
   }
   return { canvas: cut, clean: true };
 }
@@ -1021,21 +1031,22 @@ function openCrop(code){
   const mode0 = vv.mode || (base.mode) || 'plain';
   const pts0 = (base.pts && base.pts.length === 4) ? base.pts
     : [[base.x, base.y], [base.x + base.w, base.y], [base.x + base.w, base.y + base.h], [base.x, base.y + base.h]];
-  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: mode0, pts: pts0 }, base);
+  CROPING = Object.assign({ code, rot: vv.rot || 0, mode: mode0, pts: pts0, pad: (base.pad || 0) }, base);
   renderCard();
 }
 function closeCrop(){ CROPING = null; renderCard(); }
 function applyCropPreview(url, c, vd){
   const v = $('#cropview');
   const mode = (vd && vd.mode) || 'plain', rot = (vd && vd.rot) || 0;
-  if (mode === 'white' || rot){
+  const pad = (c && c.pad) || (vd && vd.pad) || 0;
+  if (mode === 'white' || rot || pad || mode === 'quad'){
     v.style.display = 'block';
     v.style.backgroundImage = '';
     v.style.backgroundSize = 'contain';
     v.style.backgroundPosition = 'center';
     v.style.backgroundColor = '#fff';
     $('#pic').style.display = 'none';
-    buildProcessed(url, c, rot, mode).then(r=>{
+    buildProcessed(url, c, rot, mode, pad).then(r=>{
       if (CROPING) return;
       const u = r.canvas.toDataURL('image/jpeg', 0.92);
       v.style.backgroundImage = 'url("' + u + '")';
@@ -1597,13 +1608,20 @@ function wire(){
     }
     const before = pos();
     const CROPING_PTS_LAST = (mode === 'quad' && CROPING.pts) ? CROPING.pts.map(p=>[+p[0].toFixed(4), +p[1].toFixed(4)]) : null;
+    const CROPING_PAD_LAST = CROPING.pad || 0;
     CROPING = null;
     const cropDoc = Object.assign({}, crop);
     if (mode === 'quad' && CROPING_PTS_LAST) cropDoc.pts = CROPING_PTS_LAST;
     if (mode !== 'plain') cropDoc.mode = mode;
+    if (CROPING_PAD_LAST) cropDoc.pad = CROPING_PAD_LAST;
     decide(code, 'crop', { crop: cropDoc, rot: rot || undefined, mode: mode !== 'plain' ? mode : undefined });
     UI.code = code;
     render(); toast('انحفظ القص · شوف المعاينة قبل/بعد', true);
+  };
+  $('#padRange').oninput = (e)=>{
+    if (!CROPING) return;
+    CROPING.pad = parseInt(e.target.value, 10) || 0;
+    const pr = $('#padRead'); if (pr) pr.textContent = CROPING.pad + '%';
   };
   $('#rotRange').oninput = (e)=>{
     if (!CROPING) return;
