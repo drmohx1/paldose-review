@@ -491,7 +491,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.12.1';
+const APP_VERSION = '2.12.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -620,11 +620,16 @@ function eff(code){
 }
 function decide(code, k, extra){
   const prev = V[code] ? {...V[code]} : null;
-  const keep = V[code] ? { note: V[code].note, crop: V[code].crop } : {};
+  // the crop travels with the verdict: approving after a crop keeps it (and the cropped image)
+  const keep = V[code] ? { note: V[code].note } : {};
+  if (V[code] && V[code].crop){
+    keep.crop = V[code].crop;
+    if (V[code].rot) keep.rot = V[code].rot;
+    if (V[code].mode) keep.mode = V[code].mode;
+  }
   V[code] = Object.assign({ k, t: Date.now() }, keep, extra || {});
   if (!V[code].note && DRAFT_NOTE[code]) V[code].note = DRAFT_NOTE[code];
   if (!V[code].by) V[code].by = myName() || '';
-  if (k !== 'crop') delete V[code].crop;
   releaseClaim(code);
   UNDO = { code, prev };
   saveVerdicts();
