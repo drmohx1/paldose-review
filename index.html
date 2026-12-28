@@ -406,7 +406,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1240,7 +1240,7 @@ function wire(){
   $('#btnImport').onclick = ()=> $('#fileImport').click();
   $('#fileImport').onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#btnExport').onclick = ()=>{ doExport(); };
-  $('#frame').onclick = (e)=>{ if (e.target.closest('#zoomb')) return; $('#zoomb').click(); };
+  $('#frame').onclick = (e)=>{ if (CROPING) return; if (e.target.closest('#zoomb')) return; $('#zoomb').click(); };
   $('#zoomb').onclick = ()=>{  const it=UI.code&&BYCODE.get(UI.code); if(!it||!it.u) return; $('#zoomImg').src=it.u; $('#zoom').classList.add('open'); };
   $('#zoomClose').onclick = ()=> $('#zoom').classList.remove('open');
   $('#loadMore').onclick = ()=> renderGrid(false);
