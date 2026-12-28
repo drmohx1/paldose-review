@@ -584,7 +584,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.7';
+const APP_VERSION = '2.17.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -746,20 +746,32 @@ function undo(){
 function isNewApproved(it){
   return !!SVC[it.c];
 }
-// a verdict is "settled" once it is a finished decision; only a saved crop that was never
-// confirmed with «اعتماد الحكم» keeps a code in the middle tier.
-const SETTLED = { approved:1, rejected:1, alt:1, watermark:1, bg:1 };
-function tierOf(code){
-  const sv = SVC[code];
-  if (!sv) return 'unsorted';
-  return SETTLED[sv.k] ? 'approved' : 'pending';
+// Mohammed's model (28/12 7:39 PM): every code is either «غير مصنفة» or «مصنفة».
+// A classified code has exactly one of three values: جاهز لبالدوز / بحث عن بديل / بدون صورة.
+// crop / watermark / bg / rejected are reasons on the verdict, not separate buckets.
+function valueOf(it){
+  const sv = SVC[it.c];
+  const crop = (sv && sv.crop) || (V[it.c] && V[it.c].crop);
+  if (sv){
+    if (sv.k === 'alt') return 'alt';                  // a human said: needs a replacement
+    return 'ready';                                     // approved, or approved-with-crop / rejected etc.
+  }
+  if (crop) return 'ready';                             // a saved crop is an approval on its own
+  if (!it.u) return 'noimage';                          // no real image -> automatic
+  return null;                                          // unclassified
 }
 function tierOk(it){
-  if (!UI.tier || UI.tier === 'all') return true;
-  return tierOf(it.c) === UI.tier;
+  if (!UI.tier) return true;
+  const v = valueOf(it);
+  return UI.tier === 'classified' ? !!v : !v;
+}
+function valueOk(it){
+  if (!UI.f || UI.f === 'all') return true;
+  return valueOf(it) === UI.f;
 }
 function matches(it, f){
   if (!tierOk(it)) return false;
+  if (!valueOk(it)) return false;
   if (f === 'all') return true;
   if (f === 'oldapp'){ const e = eff(it.c); return !!(e && e.k === 'approved' && !V[it.c]); }
   if (f === 'noimg') return !it.u;
@@ -787,16 +799,16 @@ function counts(){
     if (!claimedByOther(it.c) && !SVC[it.c]) c.none++;
   }
   // «معتمد حكمه» = a real verdict we gave (by + cat=approved). «معتمد سابقاً» = inherited old sort.
-  // headline numbers come from confirmed server documents only
-  c.settled = 0; c.waiting = 0;
-  for (const code in SVC){
-    const k = SVC[code] && SVC[code].k;
-    if (k) c[k] = (c[k] || 0) + 1;
-    c.judged++;
-    if (SETTLED[k]) c.settled++; else c.waiting++;
+  // headline numbers come from the server documents + the manifest, never from local optimism
+  c.judged = Object.keys(SVC).length;
+  c.ready = 0; c.alt = 0; c.noimage = 0; c.classified = 0;
+  for (const it of ITEMS){
+    const v = valueOf(it);
+    if (!v) continue;
+    c.classified++;
+    c[v]++;
   }
-  c.unsorted = c.all - c.judged;
-  c.pending = c.waiting;
+  c.unclassified = c.all - c.classified;
   c.approvedOld = 0;
   return c;
 }
@@ -831,9 +843,8 @@ function renderCounts(){
       b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
       tb.appendChild(b);
     };
-    mk('approved','ok','معتمد حكمه',c.settled);
-    mk('pending','pend','بانتظار اعتماد الحكم',c.waiting);
-    mk('unsorted','uns','غير مصنف',c.unsorted);
+    mk('classified','ok','مصنفة',c.classified);
+    mk('unclassified','uns','غير مصنفة',c.unclassified);
   }
   const box = $('#counts'); box.innerHTML = '';
   defs.forEach(([f,label,n,cls])=>{
@@ -2162,8 +2173,8 @@ async function boot(){
       lsSet(LS.mig, true);
     }
   }
-  UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:'unsorted'}, lsGet(LS.ui, {}) || {});
-  if (!UI.tier) UI.tier = 'unsorted';
+  UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:'unclassified'}, lsGet(LS.ui, {}) || {});
+  if (!UI.tier) UI.tier = 'unclassified';
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
