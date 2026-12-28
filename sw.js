@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'paldose-2.16.5';
+const CACHE_VERSION = 'paldose-2.16.6';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {

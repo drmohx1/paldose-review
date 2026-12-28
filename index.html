@@ -267,11 +267,15 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(46,163,106,.35);background:rgba(46,163,106,.08);
   color:#c8ffe4;font-size:12px;font-weight:700}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
-.tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
-.tierbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;
+.tiers{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 8px}
+.tierbtn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:13px;
   border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx2);font-weight:800}
-.tierbtn b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}
-.tierbtn i{font-size:10.5px;font-style:normal;font-weight:700;text-align:center;line-height:1.25}
+.tierbtn b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.1;min-width:62px;text-align:start}
+.tierbtn i{font-size:12px;font-style:normal;font-weight:800;text-align:start;line-height:1.3;flex:1}
+.tierbtn.uns{border-color:rgba(120,170,255,.4);background:rgba(120,170,255,.09)}
+.tierbtn.uns b{color:#cfe0ff}
+.tierbtn.uns.on{background:#4c7dff;border-color:transparent;color:#06121f}
+.tierbtn.uns.on b{color:#06121f}
 .tierbtn.ok{border-color:rgba(46,163,106,.45);background:rgba(46,163,106,.10)}
 .tierbtn.ok b{color:#7ef0bd}
 .tierbtn.ok.on{background:#2ea36a;border-color:transparent;color:#04140d}
@@ -580,7 +584,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.16.5';
+const APP_VERSION = '2.16.6';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -743,9 +747,12 @@ function isNewApproved(it){
   return !!SVC[it.c];
 }
 function tierOk(it){
-  if (!UI.tier) return true;
-  const ap = isNewApproved(it);
-  return UI.tier === 'approved' ? ap : !ap;
+  if (!UI.tier || UI.tier === 'all') return true;
+  const sv = SVC[it.c];
+  const ap = !!(sv && sv.k === 'approved');
+  if (UI.tier === 'approved') return ap;
+  if (UI.tier === 'pending') return !!(sv && sv.k !== 'approved');
+  return !sv;                       // 'unsorted' = no verdict document at all
 }
 function matches(it, f){
   if (!tierOk(it)) return false;
@@ -782,7 +789,8 @@ function counts(){
     if (k) c[k] = (c[k] || 0) + 1;
     c.judged++;
   }
-  c.pending = c.all - c.judged;
+  c.unsorted = c.all - c.judged;
+  c.pending = c.judged - c.approved;
   c.approvedOld = 0;
   return c;
 }
@@ -817,8 +825,9 @@ function renderCounts(){
       b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
       tb.appendChild(b);
     };
-    mk('approved','ok','معتمد حكمه',c.judged);
+    mk('approved','ok','معتمد حكمه',c.approved);
     mk('pending','pend','بانتظار اعتماد الحكم',c.pending);
+    mk('unsorted','uns','غير مصنف',c.unsorted);
   }
   const box = $('#counts'); box.innerHTML = '';
   defs.forEach(([f,label,n,cls])=>{
@@ -2147,7 +2156,8 @@ async function boot(){
       lsSet(LS.mig, true);
     }
   }
-  UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:''}, lsGet(LS.ui, {}) || {});
+  UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:'unsorted'}, lsGet(LS.ui, {}) || {});
+  if (!UI.tier) UI.tier = 'unsorted';
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
