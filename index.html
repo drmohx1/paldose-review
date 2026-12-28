@@ -485,7 +485,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.11.1';
+const APP_VERSION = '2.11.2';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1767,6 +1767,7 @@ async function boot(){
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
+  paintVersion();
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(reg=>{
       reg.addEventListener('updatefound', ()=>{ const b=document.getElementById('updBar'); if (b) b.hidden=false; });
