@@ -137,7 +137,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.tile{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+.tile{content-visibility:auto;contain-intrinsic-size:130px;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;
   padding:0;display:block;text-align:center}
 .tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff}
 .tile .tn{font-size:9.5px;color:var(--tx2);padding:3px 2px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
@@ -293,7 +293,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -505,10 +505,16 @@ function renderCard(){
     if (pic.dataset.src !== it.u){
       pic.dataset.src = it.u;
       pic.classList.remove('ready');
-      pic.onload = ()=>pic.classList.add('ready');
       pic.onerror = ()=>{ pic.classList.remove('ready'); pic.style.display='none'; ph.hidden=false;
         ph.innerHTML = '<div class="ico">⚠</div><b>الصورة ما فتحت</b><span>الرابط مكسور — افحص الروابط من القائمة</span>'; };
-      pic.src = it.u;
+      // 1) the 300px thumb paints instantly (usually already cached), 2) the full picture swaps in when decoded
+      const full = it.u;
+      pic.onload = ()=>pic.classList.add('ready');
+      pic.src = THUMB_BASE + it.c + '.jpg';
+      const hi = new Image();
+      hi.decoding = 'async';
+      hi.onload = ()=>{ if (pic.dataset.src === full){ pic.src = full; pic.classList.add('ready'); } };
+      hi.src = full;
     }
   } else {
     pic.dataset.src = '';
@@ -550,6 +556,7 @@ function renderCard(){
   $('#btnPrev').disabled = pos() <= 0;
   $('#btnNext').disabled = pos() < 0 || pos() >= ORDER.length-1;
   $('#skipN').textContent = num(counts().none);
+  preloadAround(pos());
 }
 
 function pick(k){
@@ -574,6 +581,29 @@ function pick(k){
   toast(KLABEL[k] + ' · ' + it.c, true);
 }
 
+const PRE = new Set();
+function preloadAround(p){
+  if (p < 0) return;
+  const warm = (u)=>{ if (!u || PRE.has(u)) return; PRE.add(u); const im = new Image(); im.decoding = 'async'; try{ im.fetchPriority = 'low'; }catch(e){} im.src = u; };
+  for (let i = p+1; i <= p+2 && i < ORDER.length; i++){ const it = BYCODE.get(ORDER[i]); if (it) warm(THUMB_BASE + it.c + '.jpg'); }
+  const nxt = BYCODE.get(ORDER[p+1]);
+  if (nxt && nxt.u) warm(nxt.u);
+}
+
+let gridIO = null;
+function gridObserver(){
+  if (gridIO) return gridIO;
+  gridIO = new IntersectionObserver((ents)=>{
+    for (const e of ents){
+      if (!e.isIntersecting) continue;
+      const img = e.target, s = img.dataset.src;
+      if (s){ img.src = s; delete img.dataset.src; }
+      gridIO.unobserve(img);
+    }
+  }, { rootMargin: '300px 0px' });
+  return gridIO;
+}
+
 function renderGrid(reset){
   const g = $('#grid');
   if (reset) g.innerHTML = '';
@@ -586,10 +616,12 @@ function renderGrid(reset){
     t.onclick = ()=>{ UI.code = code; setView('card'); render(); };
     const bar = e ? '<div class="bar '+KBAR[e.k]+'"></div>' : '';
     const img = it.u
-      ? '<img loading="lazy" decoding="async" src="'+esc(THUMB_BASE+code+'.jpg')+'" alt="">'
+      ? '<img data-src="'+esc(THUMB_BASE+code+'.jpg')+'" decoding="async" alt="">'
       : '<div class="noimg">بدون صورة<br>بدها بديل</div>';
     t.innerHTML = bar + img + '<div class="tn">'+esc(code.replace('PD-',''))+'</div>' + (e&&e.old?'<div class="told"></div>':'');
     g.appendChild(t);
+    const im = t.querySelector('img[data-src]');
+    if (im) gridObserver().observe(im);
   });
   $('#loadMore').style.display = g.children.length < ORDER.length ? 'block' : 'none';
 }
