@@ -58,6 +58,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .cnt.c-ok.on{background:rgba(46,163,106,.18);border-color:rgba(46,163,106,.6)}
 .cnt.c-no.on{background:rgba(217,59,69,.18);border-color:rgba(217,59,69,.6);color:#ffd3d6}
 .cnt.c-crop.on{background:rgba(233,185,73,.18);border-color:rgba(233,185,73,.6);color:#ffe9b8}
+.cnt.c-bg.on{background:rgba(203,213,225,.2);border-color:rgba(203,213,225,.7);color:#f1f5f9}
 .cnt.c-wm.on{background:rgba(91,157,249,.18);border-color:rgba(91,157,249,.6);color:#d5e6ff}
 .cnt.c-alt.on{background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.6);color:#e7dcff}
 
@@ -121,6 +122,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .vbtn.v-ok.on{background:linear-gradient(180deg,rgba(46,163,106,.34),rgba(46,163,106,.18));border-color:#2ea36a;color:#d6ffe9}
 .vbtn.v-no.on{background:linear-gradient(180deg,rgba(217,59,69,.34),rgba(217,59,69,.18));border-color:#d93b45;color:#ffd3d6}
 .vbtn.v-crop.on{background:linear-gradient(180deg,rgba(233,185,73,.3),rgba(233,185,73,.16));border-color:#e9b949;color:#ffe9b8}
+.vbtn.v-bg.on{background:linear-gradient(180deg,rgba(203,213,225,.32),rgba(203,213,225,.18));border-color:#cbd5e1;color:#f8fafc}
 .vbtn.v-wm.on{background:linear-gradient(180deg,rgba(91,157,249,.3),rgba(91,157,249,.16));border-color:#5b9df9;color:#d5e6ff}
 .vbtn.v-alt.on{background:linear-gradient(180deg,rgba(167,139,250,.3),rgba(167,139,250,.16));border-color:#a78bfa;color:#e7dcff}
 .vbtn.on .ck{opacity:1}
@@ -143,6 +145,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .tile .tn{font-size:9.5px;color:var(--tx2);padding:3px 2px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
 .tile .bar{position:absolute;top:0;right:0;left:0;height:3px}
 .tile .bar.ok{background:#2ea36a}.tile .bar.no{background:#d93b45}.tile .bar.crop{background:#e9b949}
+.tile .bar.bg{background:#cbd5e1}
 .tile .bar.wm{background:#5b9df9}.tile .bar.alt{background:#a78bfa}
 .tile .noimg{display:grid;place-items:center;aspect-ratio:1/1;background:#fff;color:#94a3b8;font-size:10px;line-height:1.4;padding:4px}
 .tile .told{position:absolute;top:4px;left:4px;width:7px;height:7px;border-radius:50%;background:#e9b949}
@@ -293,7 +296,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -303,12 +306,12 @@ const THUMB_BASE = 'https://drmohx1.github.io/paldose-thumbs/';
 
 const K = { ok:'approved', no:'rejected', crop:'crop', wm:'watermark', alt:'alt' };
 const KLABEL = {
-  approved:'معتمد ١٠٠٪', rejected:'مرفوض ١٠٠٪', crop:'قص وضبط أبعاد',
+  approved:'معتمد ١٠٠٪', rejected:'مرفوض ١٠٠٪', crop:'قص وضبط أبعاد', bg:'تعديل لون الخلفية',
   watermark:'علامة مائية', alt:'بحث عن بديل'
 };
-const KORDER = ['approved','rejected','crop','watermark','alt'];
-const KCLS = { approved:'v-ok', rejected:'v-no', crop:'v-crop', watermark:'v-wm', alt:'v-alt' };
-const KBAR = { approved:'ok', rejected:'no', crop:'crop', watermark:'wm', alt:'alt' };
+const KORDER = ['approved','rejected','crop','bg','watermark','alt'];
+const KCLS = { approved:'v-ok', rejected:'v-no', crop:'v-crop', bg:'v-bg', watermark:'v-wm', alt:'v-alt' };
+const KBAR = { approved:'ok', rejected:'no', crop:'crop', bg:'bg', watermark:'wm', alt:'alt' };
 
 const $ = s => document.querySelector(s);
 const el = (t,c,h) => { const n=document.createElement(t); if(c) n.className=c; if(h!=null) n.innerHTML=h; return n; };
@@ -379,6 +382,7 @@ function buildBase(){
     else if (cat === 'cat-fix'){
       const r = (OLDREASON[it.c] || '').toLowerCase();
       if (/https?:\/\//.test(r)) k = 'alt';                // he sent the correct picture link
+      else if (/خلفية|background/.test(r)) k = 'bg';
       else if (/دقة|جودة|وضوح|blur|low/.test(r)) k = 'alt';
       else if (/منتج تاني|منتج غلط|مختلف|مش نفس|غلط/.test(r)) k = 'rejected';
       else k = 'crop';                                     // "بدها قص" and the default of a fixable reject
@@ -451,7 +455,7 @@ function rebuild(keep){
 }
 function pos(){ return UI.code ? ORDER.indexOf(UI.code) : -1; }
 function counts(){
-  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, watermark:0, alt:0, none:0, noimg:0 };
+  const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0 };
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
     const e = eff(it.c);
@@ -468,6 +472,7 @@ function renderCounts(){
     ['approved','معتمد ١٠٠٪',c.approved,'c-ok'],
     ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
     ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
+    ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
     ['watermark','علامة مائية',c.watermark,'c-wm'],
     ['alt','بحث عن بديل',c.alt,'c-alt'],
     ['noimg','بدون صورة',c.noimg,'c-alt'],
@@ -638,8 +643,7 @@ function render(){
   }
   const p = pos();
   $('#foot').innerHTML = (p>=0 ? num(p+1)+' / '+num(ORDER.length)+' · ' : '') +
-    num(c.approved)+' معتمد · '+num(c.rejected)+' مرفوض · '+num(c.none)+' بدون فرز · نسخة '+APP_VERSION;
-}
+    num(c.approved)+' معتمد · '+num(c.rejected)+' مرفوض · '+num(c.none)+' بدون فرز · نسخة '+APP_VERSION;}
 function saveUI(){ lsSet(LS.ui, {f:UI.f, code:UI.code, view:UI.view}); }
 function setView(v){ UI.view = v; $('#btnView').classList.toggle('on', v==='grid'); saveUI(); render(); }
 
@@ -776,6 +780,7 @@ function keyFromOld(status, reason){
   if (status === 'approved') return 'approved';
   if (status === 'rejected'){
     if (/واتر|watermark|علامة|لوجو|شعار|ستيكر/.test(r)) return 'watermark';
+    if (/خلفية|background/.test(r)) return 'bg';
     if (/https?:\/\//.test(r)) return 'alt';
     if (/دقة|جودة|وضوح|blur|low/.test(r)) return 'alt';
     if (/منتج تاني|منتج غلط|مختلف|مش نفس|غلط/.test(r)) return 'rejected';
