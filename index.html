@@ -250,6 +250,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     <button class="ic l" id="qClear" title="مسح">✕</button>
   </div>
   <div class="keys" id="keys">١–٦ تصنيف · ← → تنقّل · Enter التالي · Esc تراجع</div>
+  <div class="keys" id="syncLine">—</div>
   </aside>
 
   <main class="main">
@@ -328,6 +329,14 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
     </div>
     <input type="file" id="fileImport" accept=".json,.zip,application/json,application/zip" hidden>
     <div class="row">
+      <div class="grow"><b>اسمك</b><small id="nameInfo">—</small></div>
+      <button class="btn sm" id="btnName">تغيير</button>
+    </div>
+    <div class="row">
+      <div class="grow"><b>مزامنة مشتركة</b><small id="syncInfo">—</small></div>
+      <button class="btn sm primary" id="btnSync">زامن</button>
+    </div>
+    <div class="row">
       <div class="grow"><b>فحص الروابط</b><small id="checkInfo">يفحص صور الفلتر المفتوح</small></div>
       <button class="btn sm" id="btnCheck">افحص</button>
     </div>
@@ -342,6 +351,19 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   </div>
 </div>
 
+<div class="sheet-wrap" id="sheetName">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h3>مين أنت؟</h3>
+    <p class="lead">الاسم بينحفظ على جهازك وبيظهر مع كل حكم تختاره، عشان عمر يعرف مين راجع.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn primary" data-name="محمد">محمد</button>
+      <button class="btn" data-name="عمر">عمر</button>
+    </div>
+  </div>
+</div>
+
 <div class="zoom" id="zoom">
   <button class="close" id="zoomClose">✕</button>
   <img id="zoomImg" alt="">
@@ -350,7 +372,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.5.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -478,9 +500,11 @@ function decide(code, k, extra){
   const keep = V[code] ? { note: V[code].note, crop: V[code].crop } : {};
   V[code] = Object.assign({ k, t: Date.now() }, keep, extra || {});
   if (!V[code].note && DRAFT_NOTE[code]) V[code].note = DRAFT_NOTE[code];
+  if (!V[code].by) V[code].by = myName() || '';
   if (k !== 'crop') delete V[code].crop;
   UNDO = { code, prev };
   saveVerdicts();
+  queueWrite(code);
   return prev;
 }
 function undo(){
@@ -800,7 +824,8 @@ function buildExport(){
     if (!e) continue;
     const row = { code:it.c, name:it.n, company:it.co, category:e.k, category_ar:KLABEL[e.k],
       image_url:it.u || '', source:e.old ? 'old-sort' : 'new', decided_at:e.t ? new Date(e.t).toISOString() : null,
-      note:(V[it.c] && V[it.c].note) || '', crop:(V[it.c] && V[it.c].crop) || null };
+      note:(V[it.c] && V[it.c].note) || '', crop:(V[it.c] && V[it.c].crop) || null,
+      by:(V[it.c] && V[it.c].by) || '' };
     if (e.k === 'approved') approved.push(row);
     else rejected.push(Object.assign({}, row, { reason: e.old ? 'فرز قديم' : '', reason_text: OLDREASON[it.c] || '' }));
     if (it.u && LINKS[it.u] && !LINKS[it.u].ok) broken.push({ code:it.c, name:it.n, url:it.u, status:LINKS[it.u].st||0 });
@@ -985,6 +1010,123 @@ async function importFile(file){
   }catch(e){ console.error(e); toast('الاستيراد فشل: ' + e.message); }
 }
 
+/* ================= shared sync (Firestore REST, no SDK) ================= */
+const FB = { apiKey: '', projectId: 'paldose-review' };   // ← يلصق الكونفيغ هون بس
+const SYNC_ON = !!(FB.apiKey && FB.projectId);
+const LS_SYNC = 'prv.sync.v1', LS_NAME = 'prv.name';
+const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: '' };
+
+function loadSync(){ const s = lsGet(LS_SYNC, null) || {}; SYNC.lastSync = s.lastSync || 0; SYNC.pending = s.pending || []; }
+function saveSync(){ lsSet(LS_SYNC, { lastSync: SYNC.lastSync, pending: SYNC.pending }); }
+function myName(){ try { return localStorage.getItem(LS_NAME) || ''; } catch(e){ return ''; } }
+function setName(n){ try { localStorage.setItem(LS_NAME, n); } catch(e){} paintSync(); }
+
+function docToVerdict(doc){
+  const f = doc.fields || {}, cat = f.cat && f.cat.stringValue;
+  if (!cat) return null;
+  const at = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0;
+  const v = { k: cat, t: at, by: (f.by && f.by.stringValue) || '' };
+  if (f.note && f.note.stringValue) v.note = f.note.stringValue;
+  if (f.crop && f.crop.mapValue && f.crop.mapValue.fields){
+    const c = f.crop.mapValue.fields;
+    v.crop = { x:+c.x.doubleValue, y:+c.y.doubleValue, w:+c.w.doubleValue, h:+c.h.doubleValue };
+  }
+  return { code: (doc.name || '').split('/').pop(), v };
+}
+function verdictToDoc(v){
+  const fields = {
+    cat: { stringValue: v.k },
+    by: { stringValue: v.by || myName() || 'غير معروف' },
+    at: { timestampValue: new Date(v.t || Date.now()).toISOString() }
+  };
+  if (v.note) fields.note = { stringValue: String(v.note).slice(0,300) };
+  if (v.crop) fields.crop = { mapValue: { fields: {
+    x:{doubleValue:v.crop.x}, y:{doubleValue:v.crop.y}, w:{doubleValue:v.crop.w}, h:{doubleValue:v.crop.h} } } };
+  return { fields };
+}
+function fsUrl(path){
+  const sep = path.includes('?') ? '&' : '?';
+  return 'https://firestore.googleapis.com/v1/projects/' + FB.projectId +
+    '/databases/(default)/documents' + path + sep + 'key=' + FB.apiKey;
+}
+async function fsFetch(path, opts){
+  const r = await fetch(fsUrl(path), opts || {});
+  if (!r.ok) throw new Error('Firestore ' + r.status);
+  return r.json();
+}
+async function pullAll(){
+  let token = '', all = [];
+  do {
+    const j = await fsFetch('/verdicts?pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : ''));
+    (j.documents || []).forEach(d => all.push(d));
+    token = j.nextPageToken || '';
+  } while (token && all.length < 5000);
+  return all;
+}
+async function pullDelta(sinceMs){
+  const body = { structuredQuery: {
+    from: [{ collectionId: 'verdicts' }],
+    where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'GREATER_THAN', value: { timestampValue: new Date(sinceMs).toISOString() } } },
+    orderBy: [{ field: { fieldPath: 'at' }, direction: 'ASCENDING' }]
+  }};
+  const j = await fsFetch(':runQuery', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  return (j || []).map(x => x.document).filter(Boolean);
+}
+function mergeDocs(docs){
+  let n = 0;
+  for (const d of docs){
+    const p = docToVerdict(d); if (!p || !BYCODE.has(p.code)) continue;
+    const cur = V[p.code];
+    if (!cur || (p.v.t || 0) > (cur.t || 0)){ V[p.code] = p.v; n++; }
+    if ((p.v.t || 0) > SYNC.lastSync) SYNC.lastSync = p.v.t || 0;
+  }
+  if (n) saveVerdicts();
+  return n;
+}
+let flushing = false;
+function queueWrite(code){
+  if (!SYNC_ON) return;
+  const v = V[code]; if (!v) return;
+  if (!v.by) v.by = myName() || '';
+  SYNC.pending = SYNC.pending.filter(p => p.code !== code);
+  SYNC.pending.push({ code, doc: verdictToDoc(v) });
+  saveSync(); flush(); paintSync();
+}
+async function flush(){
+  if (!SYNC_ON || flushing || !SYNC.pending.length) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false){ paintSync(); return; }
+  flushing = true;
+  try {
+    while (SYNC.pending.length){
+      const p = SYNC.pending[0];
+      await fsFetch('/verdicts/' + encodeURIComponent(p.code), { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p.doc) });
+      SYNC.pending.shift(); saveSync();
+    }
+    SYNC.status = 'ok'; SYNC.err = '';
+  } catch(e){ SYNC.status = 'err'; SYNC.err = e.message; }
+  flushing = false; paintSync();
+}
+async function syncNow(full){
+  if (!SYNC_ON) return 0;
+  SYNC.status = 'busy'; paintSync();
+  try {
+    const docs = (full || !SYNC.lastSync) ? await pullAll() : await pullDelta(SYNC.lastSync);
+    const n = mergeDocs(docs);
+    SYNC.status = 'ok'; SYNC.err = ''; saveSync(); paintSync();
+    if (n){ rebuild(); render(); }
+    return n;
+  } catch(e){ SYNC.status = 'err'; SYNC.err = e.message; paintSync(); return 0; }
+}
+function paintSync(){
+  const elx = document.getElementById('syncLine'); if (!elx) return;
+  if (!SYNC_ON){ elx.textContent = 'الحفظ محلي فقط (المزامنة لسا ما انربطت)'; return; }
+  const q = SYNC.pending.length ? ' · ' + SYNC.pending.length + ' بالطابور' : '';
+  const who = myName() ? ' · ' + myName() : '';
+  const st = SYNC.status === 'busy' ? 'عم يزامن…' : SYNC.status === 'err' ? 'مشكلة: ' + SYNC.err :
+    (navigator.onLine === false ? 'بلا نت — بينحفظ محلي وبيزامن لما يرجع' : 'متزامن');
+  elx.textContent = st + q + who;
+}
+
 /* ---------- boot ---------- */
 function wire(){
   $('#btnView').onclick = ()=> setView(UI.view === 'grid' ? 'card' : 'grid');
@@ -1012,7 +1154,7 @@ function wire(){
     const val = $('#note').value.slice(0,300);
     clearTimeout(nt);
     nt = setTimeout(()=>{
-      if (V[code]) { V[code].note = val; saveVerdicts(); }
+      if (V[code]) { V[code].note = val; saveVerdicts(); queueWrite(code); }
       else DRAFT_NOTE[code] = val;
     }, 350);
   };
@@ -1033,6 +1175,11 @@ function wire(){
   $('#cropbox').addEventListener('pointerdown', e=>{
     const h = e.target.closest('.h');
     startCropDrag(e, h ? (h.classList.contains('nw')?'nw':h.classList.contains('ne')?'ne':h.classList.contains('sw')?'sw':'se') : 'move');
+  });
+  $('#btnSync').onclick = async ()=>{ const n = await syncNow(false); toast(n ? ('وصل ' + num(n) + ' حكم جديد') : (SYNC_ON ? 'ما في جديد' : 'المزامنة لسا ما انربطت')); paintStats(); };
+  $('#btnName').onclick = ()=>{ $('#sheetName').classList.add('open'); };
+  document.querySelectorAll('#sheetName [data-name]').forEach(b=>{
+    b.onclick = ()=>{ setName(b.dataset.name); $('#sheetName').classList.remove('open'); paintStats(); };
   });
   $('#btnImport').onclick = ()=> $('#fileImport').click();
   $('#fileImport').onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
@@ -1067,6 +1214,8 @@ function paintStats(){
     num(c.watermark)+' علامة · '+num(c.alt)+' بديل · '+num(c.none)+' بدون فرز · المجموع '+num(c.all);
   $('#refreshInfo').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   $('#verNote').textContent = 'نسخة ' + APP_VERSION + ' · ' + ITEMS.length + ' كود · الأحكام على هذا الجهاز: ' + num(Object.keys(V).length);
+  const ni = $('#nameInfo'); if (ni) ni.textContent = myName() || 'ما اخترت اسم بعد';
+  const si = $('#syncInfo'); if (si) si.textContent = SYNC_ON ? ('مزامنة مع ' + FB.projectId + (SYNC.pending.length ? ' · ' + SYNC.pending.length + ' بالطابور' : '')) : 'غير مربوطة — بينحفظ محلي بس';
 }
 
 async function boot(){
@@ -1094,6 +1243,7 @@ async function boot(){
   }
   UI = Object.assign({f:'none', q:'', code:null, view:'card'}, lsGet(LS.ui, {}) || {});
   LINKS = lsGet(LS.links, {}) || {};
+  loadSync();
   wire();
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
@@ -1106,6 +1256,13 @@ async function boot(){
     $('#foot').textContent = 'البيانات ما فتحت. جرّب تحديث الصفحة أو زر «حدّث» من القائمة.';
   }
   if (UI.q){ $('#q').value = UI.q; $('#searchWrap').classList.add('has'); }
+  paintSync();
+  if (!myName()) $('#sheetName').classList.add('open');
+  if (SYNC_ON){
+    window.addEventListener('online', ()=>{ flush(); paintSync(); });
+    window.addEventListener('offline', paintSync);
+    setTimeout(()=>{ flush(); syncNow(false); }, 1200);
+  }
 
   // test hooks (used to verify the app on the phone and on desktop)
   window.__rev = {
