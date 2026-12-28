@@ -1,8 +1,113 @@
 {
- "generated_at": "2026-12-28T14:36:00+02:00",
+ "generated_at": "2026-12-28T15:30:00+02:00",
  "note": "codes the user already decided on whose picture was replaced after that decision - re-review queue, newest picture first",
- "count": 482,
+ "count": 503,
  "items": [
+  {
+   "code": "PD-002696",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002695",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002694",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002650",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002457",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002453",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002451",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002370",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002369",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002062",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-002059",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001126",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001124",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001076",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001073",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001046",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-001039",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-000389",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-000388",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-000371",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
+  {
+   "code": "PD-000362",
+   "was": "cat-fix",
+   "image_at": "2026-12-28"
+  },
   {
    "code": "PD-000189",
    "was": "approved",
