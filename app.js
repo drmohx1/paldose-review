@@ -1274,7 +1274,9 @@ function paintMenu(){
     sc.querySelectorAll('.catn').forEach(n => { const v = CATEGORIES.counts[n.dataset.c]; n.textContent = (v == null ? '—' : '(' + Number(v).toLocaleString('en-US') + ')'); });
   }
   $('#filterNote').textContent = UI.filter.indexOf('cat-') === 0
-    ? (CATEGORIES.labels[UI.filter] || 'فئة') + ' — تصنيف عرض بس، ما بيغيّر حالة ولا صورة. (' + filterCount().toLocaleString('en-US') + ' كود)'
+    ? (CATEGORIES.labels[UI.filter] || 'فئة') + ' — تصنيف عرض بس، ما بيغيّر حالة ولا صورة. ' +
+      (CATEGORIES.counts[UI.filter] || 0).toLocaleString('en-US') + ' كود بالفئة، المعروض منها بملف صورة: ' +
+      filterCount().toLocaleString('en-US')
     : UI.filter === 'pending'
     ? 'الدفعة الجديدة — صور لسا مش منشورة عالموقع. سواب يمين = موافق عليها، سواب يسار = رفض مع السبب. (' + filterCount().toLocaleString('en-US') + ')'
     : UI.filter === 'recent'
