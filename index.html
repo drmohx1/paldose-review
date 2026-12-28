@@ -584,7 +584,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.17.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -818,14 +818,9 @@ function renderCounts(){
   const c = counts();
   const defs = [
     ['all','الكل',c.all,''],
-    ['approved','معتمد ١٠٠٪',c.approved,'c-ok'],
-
-    ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
-    ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
-    ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
-    ['watermark','علامة مائية',c.watermark,'c-wm'],
+    ['ready','جاهز لبالدوز',c.ready,'c-ok'],
     ['alt','بحث عن بديل',c.alt,'c-alt'],
-    ['noimg','بدون صورة (شارة)',c.noimg,'c-alt']
+    ['noimage','بدون صورة',c.noimage,'c-alt']
   ];
   const byn = document.getElementById('byLine');
   if (byn){
