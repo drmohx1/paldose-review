@@ -56,11 +56,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .babtns{display:flex;flex-direction:column;gap:6px;margin-inline-start:auto;min-width:150px}
 .baq{font-size:11.5px;color:#c8ffe4;font-weight:800;text-align:center;margin-bottom:2px}
 .verchip{font-size:10.5px;color:var(--tx3);margin:2px 0 0;direction:ltr;font-variant-numeric:tabular-nums}
-.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);z-index:95;display:flex;gap:10px;
-  align-items:center;background:#12331f;border:1px solid rgba(46,163,106,.6);color:#c8ffe4;border-radius:14px;
-  padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat,0px) + 3px);z-index:120;display:flex;gap:7px;
+  align-items:center;background:rgba(18,51,31,.95);border:1px solid rgba(46,163,106,.55);color:#c8ffe4;border-radius:999px;
+  padding:3px 9px;font-size:10.5px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none;max-width:94vw}
 .updbar[hidden]{display:none}
-.updbar button{background:#2ea36a;color:#04140d;border:0;border-radius:10px;height:32px;padding:0 12px;font-weight:800;font-size:12.5px}
+.updbar button{pointer-events:auto;background:#2ea36a;color:#04140d;border:0;border-radius:999px;height:22px;padding:0 9px;font-weight:800;font-size:10.5px}
 .byline{font-size:12px;color:var(--tx2);font-weight:700;margin:0 2px 8px;font-variant-numeric:tabular-nums}
 .byline b{color:#7ef0bd}
 .todocount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;padding:10px 12px;border-radius:14px;
@@ -105,16 +105,16 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .tag.code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.05);color:var(--tx2);border:1px solid var(--line);letter-spacing:.3px}
 
 /* the frame mimics the PALDOSE drug-details image block */
-.frame{position:relative;width:min(100%,330px);aspect-ratio:1/1;margin:0 auto;
-  background:#1e293b;border:1px solid #475569;border-radius:12px;overflow:hidden;display:grid;place-items:center}
-.frame.sz-grid{aspect-ratio:72/88}
-.frame.sz-list{aspect-ratio:1/1}
-.frame.sz-mob{aspect-ratio:58/74}
+.frame{position:relative;margin:0 auto;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;
+  overflow:hidden;display:grid;place-items:center;padding:0}
+.frame.sz-big{width:min(100%,330px);aspect-ratio:1/1}
+.frame.sz-60{width:60px;height:60px}
+.frame.sz-76{width:76px;height:76px}
 .szbar{display:flex;gap:6px;align-items:center}
 .szbtn{height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
   color:var(--tx2);font-size:10.5px;font-weight:700}
 .szbtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
-.frame img{position:absolute;left:5.6px;top:5.6px;width:calc(100% - 11.2px);height:calc(100% - 11.2px);
+.frame img{position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;object-position:center;display:block;opacity:0;transition:opacity .25s}
 .frame img.ready{opacity:1}
 .frame .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
@@ -238,8 +238,19 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .modebtn{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(46,163,106,.35);background:rgba(46,163,106,.08);
   color:#c8ffe4;font-size:12px;font-weight:700}
 .modebtn.on{background:#2ea36a;color:#04140d;border-color:transparent}
-.todocount.pend{cursor:pointer;border-color:rgba(240,180,60,.45);background:rgba(240,180,60,.10)}
-.todocount.pend b{color:#ffcf6b}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.tierbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx2);font-weight:800}
+.tierbtn b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tierbtn i{font-size:10.5px;font-style:normal;font-weight:700;text-align:center;line-height:1.25}
+.tierbtn.ok{border-color:rgba(46,163,106,.45);background:rgba(46,163,106,.10)}
+.tierbtn.ok b{color:#7ef0bd}
+.tierbtn.ok.on{background:#2ea36a;border-color:transparent;color:#04140d}
+.tierbtn.ok.on b{color:#04140d}
+.tierbtn.pend{border-color:rgba(240,180,60,.45);background:rgba(240,180,60,.10)}
+.tierbtn.pend b{color:#ffcf6b}
+.tierbtn.pend.on{background:#e0a53c;border-color:transparent;color:#1a1200}
+.tierbtn.pend.on b{color:#1a1200}
 .cnt.c-pend{background:rgba(240,180,60,.12);border-color:rgba(240,180,60,.4)}
 .cnt.c-pend.on{background:#e0a53c;color:#1a1200;border-color:transparent}
 .cnt.c-pend b{color:#ffcf6b}
@@ -319,7 +330,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 
   <aside class="side">
   <div class="todocount" id="todoCount"><b>—</b><i>لسا بدها مراجعة</i></div>
-  <div class="todocount pend" id="pendCount"><b>—</b><i>بانتظار اعتماد الحكم</i></div>
+  <div class="tiers" id="tiers"></div>
   <div class="counts" id="counts"></div>
   <div class="byline" id="byLine">—</div>
 
@@ -340,9 +351,9 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
         <span class="lbl">معاينة كرت بالدوز</span>
         <span class="sp"></span>
         <span class="szbar" id="szbar">
-          <button class="szbtn on" data-sz="grid">شبكة 72×88</button>
-          <button class="szbtn" data-sz="list">قائمة 76×76</button>
-          <button class="szbtn" data-sz="mob">موبايل 58×74</button>
+          <button class="szbtn" data-sz="60">حقيقي ٦٠</button>
+          <button class="szbtn" data-sz="76">حقيقي ٧٦</button>
+          <button class="szbtn on" data-sz="big">كبير</button>
         </span>
         <span id="headTags"></span>
       </div>
@@ -505,7 +516,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.13.1';
+const APP_VERSION = '2.14.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -659,10 +670,16 @@ function undo(){
 }
 
 /* ---------- filter / order ---------- */
+function tierOk(it){
+  if (!UI.tier) return true;
+  const e = eff(it.c);
+  const ap = !!(e && e.k === 'approved');
+  return UI.tier === 'approved' ? ap : !ap;
+}
 function matches(it, f){
+  if (!tierOk(it)) return false;
   if (f === 'all') return true;
   if (f === 'noimg') return !it.u;
-  if (f === 'pending'){ const pv = V[it.c]; return !!(pv && pv.k === 'crop' && pv.crop); }
   if (f === 'none') return !eff(it.c) && !claimedByOther(it.c);
   const e = eff(it.c);
   return !!e && e.k === f;
@@ -683,11 +700,11 @@ function counts(){
   const c = { all:ITEMS.length, approved:0, rejected:0, crop:0, bg:0, watermark:0, alt:0, none:0, noimg:0, pending:0 };
   for (const it of ITEMS){
     if (!it.u) c.noimg++;
-    const pv = V[it.c];
-    if (pv && pv.k === 'crop' && pv.crop) c.pending++;
+
     const e = eff(it.c);
     if (!e){ if (!claimedByOther(it.c)) c.none++; } else c[e.k]++;
   }
+  c.pending = c.all - c.approved;   // everything that is not approved yet
   return c;
 }
 
@@ -696,8 +713,7 @@ function renderCounts(){
   const c = counts();
   const defs = [
     ['all','الكل',c.all,''],
-    ['approved','حكمه معتمد',c.approved,'c-ok'],
-    ['pending','بانتظار اعتماد الحكم',c.pending,'c-pend'],
+    ['approved','معتمد ١٠٠٪',c.approved,'c-ok'],
     ['rejected','مرفوض ١٠٠٪',c.rejected,'c-no'],
     ['crop','قص وضبط أبعاد',c.crop,'c-crop'],
     ['bg','تعديل لون الخلفية',c.bg,'c-bg'],
@@ -714,13 +730,16 @@ function renderCounts(){
   }
   const tc = document.getElementById('todoCount');
   if (tc) tc.querySelector('b').textContent = num(c.none);
-  const pc = document.getElementById('pendCount');
-  if (pc){
-    pc.querySelector('b').textContent = num(c.pending);
-    if (!pc.dataset.wired){
-      pc.dataset.wired = '1';
-      pc.onclick = ()=>{ UI.f = 'pending'; UI.code = null; rebuild(); saveUI(); render(); };
-    }
+  const tb = document.getElementById('tiers');
+  if (tb){
+    tb.innerHTML = '';
+    const mk = (key, cls, label, n)=>{
+      const b = el('button', 'tierbtn ' + cls + (UI.tier === key ? ' on' : ''), '<b>' + num(n) + '</b><i>' + label + '</i>');
+      b.onclick = ()=>{ UI.tier = (UI.tier === key ? '' : key); UI.code = null; rebuild(); saveUI(); render(); };
+      tb.appendChild(b);
+    };
+    mk('approved','ok','معتمد حكمه',c.approved);
+    mk('pending','pend','بانتظار اعتماد الحكم',c.pending);
   }
   const box = $('#counts'); box.innerHTML = '';
   defs.forEach(([f,label,n,cls])=>{
@@ -731,6 +750,7 @@ function renderCounts(){
 }
 
 function renderCard(){
+  applySize();
   const it = UI.code ? BYCODE.get(UI.code) : null;
   const stage = $('#stage'), pic = $('#pic'), ph = $('#ph');
   if (!it){
@@ -1626,6 +1646,23 @@ function paintSync(){
   elx.textContent = st + q + who;
 }
 
+function doUpdate(v){
+  try { sessionStorage.setItem('prv.upd','1'); } catch(e){}
+  if ('caches' in window) caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
+  location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&t=' + Date.now());
+}
+function quietUpdate(v){
+  if (window.__updTimer) return;
+  const tick = ()=>{
+    const ae = document.activeElement;
+    const typing = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable));
+    const cropping = !!CROPING || !!(document.getElementById('cropctl') && document.getElementById('cropctl').classList.contains('on'));
+    const sheet = !!document.querySelector('.sheet.open');
+    if (typing || cropping || sheet){ window.__updTimer = setTimeout(tick, 3000); return; }
+    doUpdate(v);
+  };
+  window.__updTimer = setTimeout(tick, 3000);
+}
 async function checkVersion(){
   try {
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -1636,30 +1673,34 @@ async function checkVersion(){
       if (bar){
         bar.hidden = false;
         const go = document.getElementById('updGo');
-        if (go) go.onclick = ()=>{
-          sessionStorage.setItem('prv.upd','1');
-          if ('caches' in window) caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
-          location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&t=' + Date.now());
-        };
+        if (go) go.onclick = ()=> doUpdate(v);
+        quietUpdate(v);
       }
     }
   } catch(e){}
 }
 
 /* ---------- boot ---------- */
+const SIZES = ['60','76','big'];
+var SZ = 'big';
+function applySize(){
+  if (SIZES.indexOf(SZ) < 0) SZ = 'big';
+  const eff = (CROPING && CROPING.code) ? 'big' : SZ;
+  document.querySelectorAll('.szbtn').forEach(function (x) { x.classList.toggle('on', x.dataset.sz === SZ); });
+  const f = $('#frame');
+  if (f){ f.classList.remove('sz-60','sz-76','sz-big'); f.classList.add('sz-' + eff); }
+}
 function wire(){
   document.querySelectorAll('.szbtn').forEach(b=>{
     b.onclick = ()=>{
       const sz = b.dataset.sz;
       try { localStorage.setItem('prv.sz', sz); } catch(e){}
-      document.querySelectorAll('.szbtn').forEach(x=>x.classList.toggle('on', x.dataset.sz === sz));
-      const f = $('#frame'); f.classList.remove('sz-grid','sz-list','sz-mob'); f.classList.add('sz-' + sz);
+      SZ = sz;
+      applySize();
     };
   });
-  try { const sz = localStorage.getItem('prv.sz') || 'grid';
-    document.querySelectorAll('.szbtn').forEach(x=>x.classList.toggle('on', x.dataset.sz === sz));
-    const f = $('#frame'); f.classList.remove('sz-grid','sz-list','sz-mob'); f.classList.add('sz-' + sz);
-  } catch(e){}
+  try { const sz = localStorage.getItem('prv.sz'); SZ = SIZES.indexOf(sz) >= 0 ? sz : 'big'; } catch(e){ SZ = 'big'; }
+  applySize();
   $('#btnView').onclick = ()=> setView(UI.view === 'grid' ? 'card' : 'grid');
   $('#btnMenu').onclick = ()=>{ $('#sheetMenu').classList.add('open'); paintStats(); };
   $('#btnCloseMenu').onclick = ()=> $('#sheetMenu').classList.remove('open');
@@ -1864,18 +1905,23 @@ async function boot(){
       lsSet(LS.mig, true);
     }
   }
-  UI = Object.assign({f:'none', q:'', code:null, view:'card'}, lsGet(LS.ui, {}) || {});
+  UI = Object.assign({f:'none', q:'', code:null, view:'card', tier:''}, lsGet(LS.ui, {}) || {});
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
   paintVersion();
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(reg=>{
-      reg.addEventListener('updatefound', ()=>{ const b=document.getElementById('updBar'); if (b) b.hidden=false; });
+      reg.addEventListener('updatefound', ()=>{
+        const b = document.getElementById('updBar');
+        if (b) b.hidden = false;
+        quietUpdate('sw');
+      });
     }).catch(()=>{});
   }
   checkVersion();
   setInterval(checkVersion, 5*60*1000);
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkVersion(); });
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
   try{
