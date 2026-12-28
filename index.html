@@ -54,6 +54,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .balbl{font-size:10px;color:var(--tx3);font-weight:700}
 .baimg{width:64px;height:64px;border-radius:10px;background:#fff center/contain no-repeat;border:1px solid var(--line)}
 .babtns{display:flex;flex-direction:column;gap:6px;margin-inline-start:auto}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);z-index:95;display:flex;gap:10px;
+  align-items:center;background:#12331f;border:1px solid rgba(46,163,106,.6);color:#c8ffe4;border-radius:14px;
+  padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.updbar[hidden]{display:none}
+.updbar button{background:#2ea36a;color:#04140d;border:0;border-radius:10px;height:32px;padding:0 12px;font-weight:800;font-size:12.5px}
 .byline{font-size:12px;color:var(--tx2);font-weight:700;margin:0 2px 8px;font-variant-numeric:tabular-nums}
 .byline b{color:#7ef0bd}
 .todocount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;padding:10px 12px;border-radius:14px;
@@ -461,10 +466,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   <img id="zoomImg" alt="">
 </div>
 <div class="toast" id="toast"></div>
+<div class="updbar" id="updBar" hidden><span>في نسخة جديدة من الموقع</span><button id="updGo">حدّث هلق</button></div>
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.10.3';
+const APP_VERSION = '2.10.4';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1513,9 +1519,17 @@ async function checkVersion(){
     const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const v = (await r.text()).trim();
-    if (v && v !== APP_VERSION && !sessionStorage.getItem('prv.upd')){
-      sessionStorage.setItem('prv.upd', '1');
-      location.replace(location.pathname + '?v=' + encodeURIComponent(v));
+    if (v && v !== APP_VERSION){
+      const bar = document.getElementById('updBar');
+      if (bar){
+        bar.hidden = false;
+        const go = document.getElementById('updGo');
+        if (go) go.onclick = ()=>{
+          sessionStorage.setItem('prv.upd','1');
+          if ('caches' in window) caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
+          location.replace(location.pathname + '?v=' + encodeURIComponent(v) + '&t=' + Date.now());
+        };
+      }
     }
   } catch(e){}
 }
@@ -1704,7 +1718,13 @@ async function boot(){
   LINKS = lsGet(LS.links, {}) || {};
   loadSync();
   wire();
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      reg.addEventListener('updatefound', ()=>{ const b=document.getElementById('updBar'); if (b) b.hidden=false; });
+    }).catch(()=>{});
+  }
   checkVersion();
+  setInterval(checkVersion, 5*60*1000);
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
   try{
