@@ -266,6 +266,11 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
       <button class="btn sm primary" id="btnRefresh">حدّث</button>
     </div>
     <div class="row">
+      <div class="grow"><b>استيراد فرز قديم</b><small id="importInfo">zip أو json من تصديراتك السابقة</small></div>
+      <button class="btn sm" id="btnImport">استورد</button>
+    </div>
+    <input type="file" id="fileImport" accept=".json,.zip,application/json,application/zip" hidden>
+    <div class="row">
       <div class="grow"><b>فحص الروابط</b><small id="checkInfo">يفحص صور الفلتر المفتوح</small></div>
       <button class="btn sm" id="btnCheck">افحص</button>
     </div>
@@ -288,7 +293,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.1.0';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -319,7 +324,7 @@ let RECHECK = new Set();
 let BASE = {};             // code -> verdict key inherited from old sorting
 let V = {};                // code -> {k, t}  (his verdicts on this device)
 let LINKS = {};            // url -> {ok, st}
-let UI = { f:'all', q:'', code:null, view:'card' };
+let UI = { f:'none', q:'', code:null, view:'card' };
 let ORDER = [];
 let UNDO = null;
 let toastTimer = null;
@@ -733,6 +738,82 @@ async function checkLinks(){
   render();
 }
 
+/* ---------- import an old export ---------- */
+function keyFromOld(status, reason){
+  const r = String(reason||'').toLowerCase();
+  if (status === 'approved') return 'approved';
+  if (status === 'rejected'){
+    if (/واتر|watermark|علامة|لوجو|شعار|ستيكر/.test(r)) return 'watermark';
+    if (/https?:\/\//.test(r)) return 'alt';
+    if (/دقة|جودة|وضوح|blur|low/.test(r)) return 'alt';
+    if (/منتج تاني|منتج غلط|مختلف|مش نفس|غلط/.test(r)) return 'rejected';
+    return 'crop';
+  }
+  return null;
+}
+
+async function readZip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0 && i > u8.length - 70000; i--){ if (dv.getUint32(i,true) === 0x06054b50){ eocd = i; break; } }
+  if (eocd < 0) throw new Error('ملف zip غير صالح');
+  const count = dv.getUint16(eocd+10,true);
+  let p = dv.getUint32(eocd+16,true);
+  for (let n = 0; n < count; n++){
+    if (dv.getUint32(p,true) !== 0x02014b50) break;
+    const method = dv.getUint16(p+10,true);
+    const csize  = dv.getUint32(p+20,true);
+    const nameLen = dv.getUint16(p+28,true), extraLen = dv.getUint16(p+30,true), commLen = dv.getUint16(p+32,true);
+    const lho = dv.getUint32(p+42,true);
+    const name = new TextDecoder().decode(u8.subarray(p+46, p+46+nameLen));
+    const lNameLen = dv.getUint16(lho+26,true), lExtraLen = dv.getUint16(lho+28,true);
+    const start = lho + 30 + lNameLen + lExtraLen;
+    if (/\.json$/i.test(name)){
+      let bytes = u8.subarray(start, start+csize);
+      if (method === 8){
+        const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(s).arrayBuffer());
+      }
+      out[name] = new TextDecoder().decode(bytes);
+    }
+    p += 46 + nameLen + extraLen + commLen;
+  }
+  return out;
+}
+
+function applyImport(obj){
+  let n = 0;
+  const put = (code, k, t)=>{ if (!k || !BYCODE.has(code)) return; V[code] = { k, t: t || Date.now() }; n++; };
+  if (obj.decisions && typeof obj.decisions === 'object')
+    for (const code in obj.decisions){ const d = obj.decisions[code]; if (d) put(code, keyFromOld(d.status, d.reason), d.decided_at ? Date.parse(d.decided_at) : null); }
+  if (Array.isArray(obj.items))
+    for (const it of obj.items){ if (!it || !it.code) continue; const k = it.category || keyFromOld(it.status, it.reason || it.reason_text); put(it.code, k, it.decided_at ? Date.parse(it.decided_at) : null); }
+  if (obj.verdicts && typeof obj.verdicts === 'object')
+    for (const code in obj.verdicts){ const d = obj.verdicts[code]; if (d && d.k) put(code, d.k, d.t); }
+  return n;
+}
+
+async function importFile(file){
+  try{
+    const buf = await file.arrayBuffer();
+    const u8 = new Uint8Array(buf);
+    const isZip = u8[0] === 0x50 && u8[1] === 0x4b;
+    let total = 0, files = 0;
+    if (isZip){
+      const entries = await readZip(buf);
+      for (const name in entries){
+        try { total += applyImport(JSON.parse(entries[name])); files++; } catch(e){}
+      }
+    } else {
+      total = applyImport(JSON.parse(new TextDecoder().decode(u8))); files = 1;
+    }
+    if (!total){ toast('الملف ما فيه أحكام مفهومة'); return; }
+    saveVerdicts(); rebuild(); render();
+    $('#importInfo').textContent = 'استوردت ' + num(total) + ' حكم من ' + files + ' ملف';
+    toast('استوردت ' + num(total) + ' حكم من الفرز القديم');
+  }catch(e){ console.error(e); toast('الاستيراد فشل: ' + e.message); }
+}
+
 /* ---------- boot ---------- */
 function wire(){
   $('#btnView').onclick = ()=> setView(UI.view === 'grid' ? 'card' : 'grid');
@@ -753,6 +834,8 @@ function wire(){
   };
   $('#btnRefresh').onclick = async ()=>{ $('#refreshInfo').textContent='عم نحدّث…'; try{ await loadAll(); rebuild(); render(); $('#refreshInfo').textContent='محدّث'; toast('تحدّث من السيرفر'); }catch(e){ $('#refreshInfo').textContent='فشل: '+e.message; } };
   $('#btnCheck').onclick = ()=>{ checkLinks(); };
+  $('#btnImport').onclick = ()=> $('#fileImport').click();
+  $('#fileImport').onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
   $('#btnExport').onclick = ()=>{ doExport(); };
   $('#frame').onclick = (e)=>{ if (e.target.closest('#zoomb')) return; $('#zoomb').click(); };
   $('#zoomb').onclick = ()=>{  const it=UI.code&&BYCODE.get(UI.code); if(!it||!it.u) return; $('#zoomImg').src=it.u; $('#zoom').classList.add('open'); };
@@ -808,7 +891,7 @@ async function boot(){
       lsSet(LS.mig, true);
     }
   }
-  UI = Object.assign({f:'all', q:'', code:null, view:'card'}, lsGet(LS.ui, {}) || {});
+  UI = Object.assign({f:'none', q:'', code:null, view:'card'}, lsGet(LS.ui, {}) || {});
   LINKS = lsGet(LS.links, {}) || {};
   wire();
   $('#btnView').classList.toggle('on', UI.view==='grid');
