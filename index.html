@@ -47,6 +47,8 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 .icon-btn.on{background:rgba(46,163,106,.2);border-color:rgba(46,163,106,.5);color:#c8ffe4}
 
 /* counters */
+.byline{font-size:12px;color:var(--tx2);font-weight:700;margin:0 2px 8px;font-variant-numeric:tabular-nums}
+.byline b{color:#7ef0bd}
 .todocount{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;padding:10px 12px;border-radius:14px;
   background:linear-gradient(180deg,rgba(46,163,106,.18),rgba(46,163,106,.06));border:1px solid rgba(46,163,106,.45)}
 .todocount b{font-size:24px;font-weight:800;color:#7ef0bd;font-variant-numeric:tabular-nums;line-height:1}
@@ -274,6 +276,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   <aside class="side">
   <div class="todocount" id="todoCount"><b>—</b><i>لسا بدها مراجعة</i></div>
   <div class="counts" id="counts"></div>
+  <div class="byline" id="byLine">—</div>
 
   <div class="search" id="searchWrap">
     <span class="ic r">⌕</span>
@@ -403,7 +406,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -590,6 +593,12 @@ function renderCounts(){
     ['noimg','بدون صورة',c.noimg,'c-alt'],
     ['none','بدون فرز',c.none,'']
   ];
+  const byn = document.getElementById('byLine');
+  if (byn){
+    const per = { 'محمد':0, 'عمر':0 };
+    for (const code in V){ const b = V[code] && V[code].by; if (b && per[b] !== undefined) per[b]++; }
+    byn.innerHTML = '<b>محمد</b>: ' + num(per['محمد']) + ' حكم · <b>عمر</b>: ' + num(per['عمر']) + ' حكم';
+  }
   const tc = document.getElementById('todoCount');
   if (tc) tc.querySelector('b').textContent = num(c.none);
   const box = $('#counts'); box.innerHTML = '';
