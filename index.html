@@ -580,7 +580,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.15.4';
+const APP_VERSION = '2.15.5';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1882,12 +1882,31 @@ function wire(){
   $('#btnCloseMenu').onclick = ()=> $('#sheetMenu').classList.remove('open');
   document.querySelectorAll('.scrim').forEach(s=>s.onclick=()=>s.parentElement.classList.remove('open'));
   $('#btnPrev').onclick = ()=>{ const p=pos(); if(p>0){ UI.code=ORDER[p-1]; saveUI(); render(); } };
+  // «اعتماد الحكم» = record the verdict as approved (keeping a saved crop) and move on.
+  // On an inherited old-sort code this creates a real human verdict, which moves it to «معتمد حكمه».
   $('#btnNext').onclick = ()=>{
-    const p=pos(); if (p<0) return;
-    const cur = UI.code;
-    if (cur && V[cur]) releaseClaim(cur);
-    if (p<ORDER.length-1){ UI.code=ORDER[p+1]; saveUI(); render(); }
-    else toast('آخر كود بهذا الفلتر', false);
+    const p = pos(); if (p < 0) return;
+    const code = UI.code;
+    const it = BYCODE.get(code);
+    if (!it) return;
+    if (!it.u){ toast('هذا الكود بلا صورة — حكمه «بحث عن بديل» بس', false); return; }
+    const v = V[code];
+    const already = !!(v && v.k === 'approved');
+    if (!already){
+      const crop = v && v.crop;
+      decide(code, 'approved', crop ? { crop: crop, rot: v.rot, mode: v.mode } : null);
+      renderCounts();
+    }
+    let nextCode = null;
+    if (UI.f === 'all' || UI.f === 'noimg'){
+      nextCode = ORDER[p + 1] || null;
+    } else {
+      rebuild(code);
+      nextCode = ORDER[p] || ORDER[ORDER.length - 1] || null;
+    }
+    if (nextCode) UI.code = nextCode;
+    saveUI(); render();
+    if (!already) toast('معتمد ١٠٠٪ · ' + code + ' — انتقل لـ«معتمد حكمه»', true);
   };
   $('#btnSkip').onclick = ()=>{
     const start = Math.max(pos(), 0);
