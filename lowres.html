@@ -26,9 +26,9 @@ main{padding:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,m
 .nm{font-size:13.5px;font-weight:800;line-height:1.35}
 .co{font-size:11.5px;color:var(--dim);margin-top:-4px}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.shot{background:#fff;border-radius:10px;height:132px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.shot{background:#eef2f7;border:1px solid #cfd7e2;border-radius:10px;height:132px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 .shot img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
-.shot.empty{background:#101a2a;color:var(--dim);font-size:11.5px;text-align:center;padding:6px}
+.shot.empty{background:#101a2a;border-color:#22304a;color:var(--dim);font-size:11.5px;text-align:center;padding:6px}
 .cap{font-size:10.5px;color:var(--dim);display:flex;justify-content:space-between;gap:4px;margin-top:-4px}
 .cap .px{color:var(--amber);font-family:ui-monospace,monospace;direction:ltr}
 .cap .px.ok{color:#7fd3a2}
@@ -61,6 +61,7 @@ const K = 'jeqLowresV1';
 let V = {};
 try { V = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch(e){ V = {}; }
 const grid = document.getElementById('grid');
+function px(s){ return String(s||'').replace(/x/g,'×'); }
 function esc(s){ return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function render(){
   grid.innerHTML = '';
@@ -77,8 +78,8 @@ function render(){
         '<div class="shot"><img src="'+esc(it.cat)+'" alt="" loading="lazy"></div>'+
         '<div class="shot">'+liveImg+'</div>'+
       '</div>'+
-      '<div class="cap"><span>كتالوج ٢٠٢٠ <span class="px">'+esc(it.catpx)+'</span></span><span>الحي <span class="px ok">'+esc(it.livepx||'—')+'</span></span></div>'+
-      '<div class="note">دقة واطية ('+esc(it.catpx)+' بكسل)</div>'+
+      '<div class="cap"><span>كتالوج ٢٠٢٠ <span class="px">'+px(it.catpx)+'</span></span><span>الحي <span class="px ok">'+px(it.livepx||'—')+'</span></span></div>'+
+      '<div class="note">دقة واطية ('+px(it.catpx)+' بكسل)</div>'+
       '<div class="acts">'+
         '<button class="btn g'+(v==='ok'?' on':'')+'" data-c="'+esc(it.code)+'" data-v="ok">مناسبة</button>'+
         '<button class="btn a'+(v==='alt'?' on':'')+'" data-c="'+esc(it.code)+'" data-v="alt">بدها بديل</button>'+
