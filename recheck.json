@@ -1,8 +1,18 @@
 {
- "generated_at": "2026-12-28T15:47:00+02:00",
+ "generated_at": "2026-12-31T10:30:00+02:00",
  "note": "codes the user already decided on whose picture was replaced after that decision - re-review queue, newest picture first",
- "count": 609,
+ "count": 611,
  "items": [
+  {
+   "code": "PD-000673",
+   "was": "rejected",
+   "image_at": "2026-12-31"
+  },
+  {
+   "code": "PD-000370",
+   "was": "approved",
+   "image_at": "2026-12-31"
+  },
   {
    "code": "PD-002754",
    "was": "cat-review",
