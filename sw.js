@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'paldose-2.17.6';
+const CACHE_VERSION = 'paldose-2.17.7';
 const NET_TIMEOUT = 8000;   // a stalled mobile connection must not hold the page hostage
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
@@ -17,21 +17,23 @@ self.addEventListener('fetch', (e) => {
   if (!isNav && !isCode) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    try {
-      const fresh = await new Promise((res, rej) => {
-        const t = setTimeout(() => rej(new Error('timeout')), NET_TIMEOUT);
-        fetch(req, { cache: 'no-store' }).then(r => { clearTimeout(t); res(r); }, err => { clearTimeout(t); rej(err); });
-      });
+    const network = fetch(req, { cache: 'no-store' });
+    // wait up to NET_TIMEOUT; if the network is still silent, serve what we have instead
+    const fresh = await Promise.race([
+      network.catch(() => null),
+      new Promise(res => setTimeout(() => res(null), NET_TIMEOUT))
+    ]);
+    if (fresh && fresh.ok) {
       cache.put(req, fresh.clone()).catch(() => {});
       return fresh;
-    } catch (err) {
-      const hit = await cache.match(req);
-      if (hit) return hit;
-      if (isNav) {
-        const shell = (await cache.match('index.html')) || (await cache.match('./'));
-        if (shell) return shell;
-      }
-      return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
     }
+    if (fresh) return fresh;                       // the network answered, just not with a 200
+    const hit = await cache.match(req);            // stalled: the saved copy beats a hang
+    if (hit) return hit;
+    if (isNav) {
+      const shell = (await cache.match('index.html')) || (await cache.match('./'));
+      if (shell) return shell;
+    }
+    return network;                                // nothing saved: let the request finish
   })());
 });
