@@ -1,8 +1,33 @@
 {
- "generated_at": "2027-01-01T10:12:00+02:00",
+ "generated_at": "2027-01-02T03:12:29+02:00",
  "note": "codes the user already decided on whose picture was replaced after that decision - re-review queue, newest picture first",
- "count": 612,
+ "count": 617,
  "items": [
+  {
+   "code": "PD-000068",
+   "was": "bg",
+   "image_at": "2027-01-02"
+  },
+  {
+   "code": "PD-000149",
+   "was": "crop",
+   "image_at": "2027-01-02"
+  },
+  {
+   "code": "PD-000419",
+   "was": "rejected",
+   "image_at": "2027-01-02"
+  },
+  {
+   "code": "PD-000451",
+   "was": "crop",
+   "image_at": "2027-01-02"
+  },
+  {
+   "code": "PD-001189",
+   "was": "watermark",
+   "image_at": "2027-01-02"
+  },
   {
    "code": "PD-000603",
    "was": "approved",
