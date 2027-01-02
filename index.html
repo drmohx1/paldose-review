@@ -243,6 +243,9 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
   transition:.2s;max-width:90vw;display:flex;align-items:center;gap:10px}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:var(--mint);font-weight:800;font-size:12.5px;white-space:nowrap;text-decoration:underline}
+.quota{position:sticky;top:0;z-index:80;margin:0 0 8px;padding:9px 12px;border-radius:13px;
+  background:#3a2a10;border:1px solid #7a5a1e;color:#ffd98a;font-size:12.5px;font-weight:700;line-height:1.5}
+.quota b{color:#ffe9b8}
 
 /* zoom */
 .zoom{position:fixed;inset:0;z-index:95;background:#000;display:none;overflow:auto}
@@ -350,6 +353,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 </head>
 <body>
 <div class="app">
+  <div class="quota" id="quotaBar" hidden><span id="quotaTxt"></span></div>
   <header class="hdr">
     <img class="logo" src="https://drmohx1.github.io/paldose-review/icons/icon-192.png" alt="PALDOSE">
     <div class="titles">
@@ -584,7 +588,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.17.3';
+const APP_VERSION = '2.17.4';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -634,6 +638,10 @@ function idbOpen(){
 }
 async function idbSet(k,v){ try{ const db=await idbOpen(); return await new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); }); }catch(e){ return false; } }
 async function idbGet(k){ try{ const db=await idbOpen(); return await new Promise((res,rej)=>{ const tx=db.transaction('kv','readonly'); const rq=tx.objectStore('kv').get(k); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }catch(e){ return null; } }
+// never let a stuck IndexedDB (blocked by another tab, or a bad store) freeze the boot
+function withTimeout(p, ms, fallback){
+  return Promise.race([ p.catch(()=>fallback), new Promise(res=>setTimeout(()=>res(fallback), ms)) ]);
+}
 
 let saveT = null;
 function saveVerdicts(){
@@ -643,10 +651,33 @@ function saveVerdicts(){
 }
 
 /* ---------- load ---------- */
+// The static data (paldose.json is 2 MB) is kept in Cache Storage, so the app opens
+// from the last copy it has instead of waiting on the network. Every request has a
+// hard timeout: a stalled phone connection can no longer freeze the page on «عم نحمّل البيانات».
+const DATA_CACHE = 'paldose-data-v1';
+async function cachePutJson(url, txt){
+  try { const c = await caches.open(DATA_CACHE); await c.put(new Request(url), new Response(txt, { headers:{ 'Content-Type':'application/json' } })); } catch(e){}
+}
+async function cacheGetJson(url){
+  try { const c = await caches.open(DATA_CACHE); const r = await c.match(new Request(url)); return r ? await r.json() : null; } catch(e){ return null; }
+}
+async function fetchJsonT(url, ms, noStore){
+  const ctl = new AbortController();
+  const to = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, ms || 15000);
+  try {
+    const r = await fetch(url + (noStore ? (url.includes('?')?'&':'?') + 't=' + Date.now() : ''), { cache: noStore?'no-store':'default', signal: ctl.signal });
+    if (!r.ok) throw new Error('http '+r.status+' '+url);
+    const txt = await r.text();
+    const obj = JSON.parse(txt);
+    cachePutJson(url, txt);
+    return obj;
+  } finally { clearTimeout(to); }
+}
 async function jget(url, noStore){
-  const r = await fetch(url + (noStore ? (url.includes('?')?'&':'?') + 't=' + Date.now() : ''), { cache: noStore?'no-store':'default' });
-  if (!r.ok) throw new Error('http '+r.status+' '+url);
-  return r.json();
+  if (noStore === 'force') return fetchJsonT(url, 15000, true);
+  const hit = await cacheGetJson(url);
+  if (hit){ setTimeout(()=>{ fetchJsonT(url, 25000, noStore).catch(()=>{}); }, 60); return hit; }
+  return fetchJsonT(url, 15000, noStore);
 }
 
 function compact(it){
@@ -682,13 +713,13 @@ function buildBase(){
   }
 }
 
-async function loadAll(){
+async function loadAll(fresh){
   setStatus('عم نحمّل البيانات…');
   const [man, cats, drugs, olddec] = await Promise.all([
-    jget(PACK_JSON, true).catch(()=>null),
-    jget(CATS_JSON).catch(()=>null),
-    jget(DRUGS_JSON).catch(()=>null),
-    jget(OLDDEC_JSON).catch(()=>null)
+    jget(PACK_JSON, fresh ? 'force' : true).catch(()=>null),
+    jget(CATS_JSON, fresh ? 'force' : false).catch(()=>null),
+    jget(DRUGS_JSON, fresh ? 'force' : false).catch(()=>null),
+    jget(OLDDEC_JSON, fresh ? 'force' : false).catch(()=>null)
   ]);
   if (!man || !(man.items||[]).length) throw new Error('ما قدرنا نجيب paldose.json');
   ITEMS = (man.items||[]).map(compact).filter(i=>i.c);
@@ -697,7 +728,7 @@ async function loadAll(){
   DRUGS = (drugs && drugs.items) || {};
   OLDREASON = {};
   ((olddec && olddec.items) || []).forEach(d=>{ if(d && d.code && d.reason) OLDREASON[d.code]=d.reason; });
-  try { const rc = await jget(RECHECK_JSON); RECHECK = new Set(((rc&&rc.items)||[]).map(x=>x.code)); } catch(e){ RECHECK = new Set(); }
+  try { const rc = await jget(RECHECK_JSON, fresh ? 'force' : false); RECHECK = new Set(((rc&&rc.items)||[]).map(x=>x.code)); } catch(e){ RECHECK = RECHECK || new Set(); }
   buildBase();
   setStatus(ITEMS.length + ' كود · ' + num(ITEMS.filter(i=>i.u).length) + ' صورة · ' + num(ITEMS.filter(i=>!i.u).length) + ' بدون صورة');
 }
@@ -1644,10 +1675,33 @@ const FB = { apiKey: 'AIzaSyBZxmiBDquf6XvHRzgGdeEtucSdoi-RCLg', projectId: 'pald
   authDomain: 'paldose-sort.firebaseapp.com', appId: '1:732163505751:web:4a327fa4143a1b13a76d12' };
 const SYNC_ON = !!(FB.apiKey && FB.projectId);
 const LS_SYNC = 'prv.sync.v1', LS_NAME = 'prv.name';
-const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: '' };
+const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: '',
+  fullDone: false, lastOk: 0, quotaUntil: 0, localCounters: false };
 
-function loadSync(){ const s = lsGet(LS_SYNC, null) || {}; SYNC.lastSync = s.lastSync || 0; SYNC.pending = s.pending || []; }
-function saveSync(){ lsSet(LS_SYNC, { lastSync: SYNC.lastSync, pending: SYNC.pending }); }
+function loadSync(){
+  const s = lsGet(LS_SYNC, null) || {};
+  SYNC.lastSync = s.lastSync || 0; SYNC.pending = s.pending || [];
+  SYNC.fullDone = !!s.fullDone; SYNC.lastOk = s.lastOk || 0; SYNC.quotaUntil = s.quotaUntil || 0;
+  if (SYNC.quotaUntil && SYNC.quotaUntil <= Date.now()) SYNC.quotaUntil = 0;
+  if (quotaActive()) SYNC.status = 'quota';
+}
+function saveSync(){ lsSet(LS_SYNC, { lastSync: SYNC.lastSync, pending: SYNC.pending,
+  fullDone: SYNC.fullDone, lastOk: SYNC.lastOk, quotaUntil: SYNC.quotaUntil }); }
+
+// Firestore's free daily read quota ends at 10:00 local time. When a 429 comes back we
+// stop every network call to it until then: no retries, no claims, no pulls.
+function quotaActive(){ return SYNC.quotaUntil > Date.now(); }
+function quotaResetAt(){
+  const d = new Date();
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 10, 0, 0, 0);
+  if (t.getTime() <= d.getTime()) t.setDate(t.getDate() + 1);
+  return t.getTime();
+}
+function enterQuota(){
+  SYNC.quotaUntil = quotaResetAt();
+  SYNC.status = 'quota'; SYNC.err = '429';
+  saveSync(); paintSync();
+}
 function myName(){ try { return localStorage.getItem(LS_NAME) || ''; } catch(e){ return ''; } }
 function setName(n){ try { localStorage.setItem(LS_NAME, n); } catch(e){} paintSync(); setTimeout(()=>{ flush(); }, 200); }
 
@@ -1692,9 +1746,19 @@ function fsUrl(path){
     '/databases/(default)/documents' + path + sep + 'key=' + FB.apiKey;
 }
 async function fsFetch(path, opts){
-  const r = await fetch(fsUrl(path), opts || {});
+  const ctl = new AbortController();
+  const to = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 9000);
+  let r;
+  try {
+    r = await fetch(fsUrl(path), Object.assign({}, opts || {}, { signal: ctl.signal }));
+  } catch(e){
+    clearTimeout(to);
+    throw new Error('network');
+  }
+  clearTimeout(to);
+  if (r.status === 429){ enterQuota(); const e = new Error('quota'); e.code = 429; throw e; }
   if (!r.ok) throw new Error('Firestore ' + r.status);
-  return r.json();
+  try { return await r.json(); } catch(e){ return {}; }
 }
 async function pullAll(){
   let token = '', all = [];
@@ -1748,7 +1812,7 @@ function claimsDoc(by){
   return { fields: { by:{ stringValue: by }, at:{ timestampValue: new Date().toISOString() } } };
 }
 async function pullClaims(){
-  if (!SYNC_ON) return;
+  if (!SYNC_ON || quotaActive()) return;
   try {
     const j = await fsFetch('/claims?pageSize=300');
     CLAIMS.clear();
@@ -1763,7 +1827,7 @@ async function pullClaims(){
   } catch(e){}
 }
 async function claimCode(code){
-  if (!SYNC_ON || !code || claimBusy) return;
+  if (!SYNC_ON || !code || claimBusy || quotaActive()) return;
   const me = myName(); if (!me) return;
   if (claimedByOther(code)) return;
   claimBusy = true;
@@ -1784,7 +1848,7 @@ async function claimCode(code){
   claimBusy = false;
 }
 async function releaseClaim(code){
-  if (!SYNC_ON || !code) return;
+  if (!SYNC_ON || !code || quotaActive()) return;
   CLAIMS.delete(code);
   try { await fsFetch('/claims/' + encodeURIComponent(code), { method:'DELETE' }); } catch(e){}
 }
@@ -1805,6 +1869,7 @@ function queueWrite(code){
 }
 async function flush(){
   if (!SYNC_ON || flushing || !SYNC.pending.length) return;
+  if (quotaActive()){ SYNC.status = 'quota'; paintSync(); return; }
   if (typeof navigator !== 'undefined' && navigator.onLine === false){ paintSync(); return; }
   flushing = true;
   try {
@@ -1814,16 +1879,19 @@ async function flush(){
       SYNC.pending.shift(); saveSync();
       if (V[p.code]) SVC[p.code] = V[p.code];
     }
-    SYNC.status = 'ok'; SYNC.err = '';
+    SYNC.status = 'ok'; SYNC.err = ''; SYNC.lastOk = Date.now(); saveSync();
   } catch(e){
-    SYNC.status = 'err'; SYNC.err = e.message;
-    const now = Date.now();
-    if (!flush.lastToast || now - flush.lastToast > 8000){
-      flush.lastToast = now;
-      toast('ما قدرنا نحفظ الحكم على السيرفر — محفوظ على جهازك، رح نعيد المحاولة', false);
+    // a 429 already stopped everything until the quota resets: no retry loop
+    if (!e || e.code !== 429){
+      SYNC.status = 'err'; SYNC.err = (e && e.message) || 'error';
+      const now = Date.now();
+      if (!flush.lastToast || now - flush.lastToast > 8000){
+        flush.lastToast = now;
+        toast('ما قدرنا نحفظ الحكم على السيرفر — محفوظ على جهازك، رح نعيد المحاولة', false);
+      }
+      clearTimeout(flush.retry);
+      flush.retry = setTimeout(()=>{ flushing = false; flush(); }, 20000);
     }
-    clearTimeout(flush.retry);
-    flush.retry = setTimeout(()=>{ flushing = false; flush(); }, 12000);
   }
   flushing = false; paintSync();
 }
@@ -1839,26 +1907,63 @@ async function pushLocal(serverDocs){
   saveSync();
   if (SYNC.pending.length) await flush();
 }
+let syncBusy = false;
+// When the server can't be read at all, the counters fall back to the verdicts saved on
+// this device instead of showing zero (which would look like every judgment was lost).
+function seedSvcFromLocal(){
+  if (Object.keys(SVC).length) return;
+  let n = 0;
+  for (const c in V){ if (V[c] && V[c].k){ SVC[c] = V[c]; n++; } }
+  if (n) SYNC.localCounters = true;
+}
 async function syncNow(full){
   if (!SYNC_ON) return 0;
+  if (quotaActive()){ SYNC.status = 'quota'; paintSync(); return 0; }
+  if (syncBusy) return 0;
+  syncBusy = true;
   SYNC.status = 'busy'; paintSync();
   try {
-    // the counters must show what the server has: always do one full pull per session
-    const needFull = full || !SYNC.lastSync || !Object.keys(SVC).length;
-    const docs = needFull ? await pullAll() : await pullDelta(SYNC.lastSync);
+    // a full pull costs one read per verdict document, so it runs once per device, then deltas only
+    const needFull = (full === true) || !SYNC.fullDone;
+    const docs = needFull ? await pullAll() : await pullDelta(SYNC.lastSync || 0);
+    if (needFull) SVC = {};
     const n = mergeDocs(docs);
-    if (needFull) await pushLocal(docs);
-    SYNC.status = 'ok'; SYNC.err = ''; saveSync(); paintSync();
-    rebuild(); render();   // the headline counters come from the server docs, so always repaint after a pull
+    if (needFull){ SYNC.fullDone = true; await pushLocal(docs); }
+    SYNC.status = 'ok'; SYNC.err = ''; SYNC.lastOk = Date.now(); SYNC.localCounters = false;
+    saveSync(); paintSync();
+    if (ITEMS.length){ rebuild(UI.code); render(); }
     return n;
-  } catch(e){ SYNC.status = 'err'; SYNC.err = e.message; paintSync(); return 0; }
+  } catch(e){
+    if (!e || e.code !== 429){
+      SYNC.status = 'err'; SYNC.err = (e && e.message) || 'error';
+      const had = Object.keys(SVC).length;
+      seedSvcFromLocal();
+      if (!had && SYNC.localCounters && ITEMS.length){ rebuild(UI.code); render(); }
+    }
+    paintSync();
+    return 0;
+  } finally { syncBusy = false; }
+}
+function paintQuota(){
+  const bar = document.getElementById('quotaBar'); if (!bar) return;
+  const on = !!SYNC_ON && quotaActive();
+  bar.hidden = !on;
+  if (!on) return;
+  const d = new Date(SYNC.quotaUntil);
+  const hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0');
+  const q = SYNC.pending.length ? ' · ' + num(SYNC.pending.length) + ' حكم بالطابور' : '';
+  const t = document.getElementById('quotaTxt');
+  if (t) t.textContent = 'المزامنة موقفة اليوم — أحكامك محفوظة على جهازك وبتترفع لما يرجع الرصيد' + q +
+    ' (بترجع الساعة ' + hh + ':' + mm + ')';
 }
 function paintSync(){
+  paintQuota();
   const elx = document.getElementById('syncLine'); if (!elx) return;
   if (!SYNC_ON){ elx.textContent = 'الحفظ محلي فقط (المزامنة لسا ما انربطت)'; return; }
   const q = SYNC.pending.length ? ' · ' + SYNC.pending.length + ' بالطابور' : '';
   const who = myName() ? ' · ' + myName() : '';
-  const st = SYNC.status === 'busy' ? 'عم يزامن…' : SYNC.status === 'err' ? 'فشل الحفظ — محفوظ على جهازك' :
+  const st = quotaActive() ? 'المزامنة موقفة اليوم — محفوظ على جهازك' :
+    SYNC.status === 'busy' ? 'عم يزامن…' : SYNC.status === 'err' ? 'فشل الحفظ — محفوظ على جهازك' :
     (navigator.onLine === false ? 'بلا نت — بينحفظ محلي وبيزامن لما يرجع' : 'متزامن');
   elx.textContent = st + q + who;
 }
@@ -1979,7 +2084,7 @@ function wire(){
     UI.q = ''; $('#q').value=''; $('#searchWrap').classList.remove('has');
     rebuild(target); UI.code = target; setView('card'); render();
   };
-  $('#btnRefresh').onclick = async ()=>{ $('#refreshInfo').textContent='عم نحدّث…'; try{ await loadAll(); rebuild(); render(); $('#refreshInfo').textContent='محدّث'; toast('تحدّث من السيرفر'); }catch(e){ $('#refreshInfo').textContent='فشل: '+e.message; } };
+  $('#btnRefresh').onclick = async ()=>{ $('#refreshInfo').textContent='عم نحدّث…'; try{ await loadAll(true); rebuild(); render(); $('#refreshInfo').textContent='محدّث'; toast('تحدّث من السيرفر'); }catch(e){ $('#refreshInfo').textContent='فشل: '+e.message; } };
   $('#btnCheck').onclick = ()=>{ checkLinks(); };
   // note: saved with the verdict, or kept as a draft until a verdict exists
   let nt = null;
@@ -2145,10 +2250,10 @@ function paintStats(){
 }
 
 async function boot(){
-  // decisions first: localStorage, then IndexedDB copy
+  // decisions first: localStorage, then IndexedDB copy (bounded wait: it must never block the page)
   V = lsGet(LS.v, null) || {};
   if (!Object.keys(V).length){
-    const idb = await idbGet('verdicts');
+    const idb = await withTimeout(idbGet('verdicts'), 1500, null);
     if (idb && typeof idb === 'object') V = idb;
   }
   // migrate the old app's decisions on this device
@@ -2183,9 +2288,14 @@ async function boot(){
     }).catch(()=>{});
   }
   checkVersion();
-  setInterval(checkVersion, 5*60*1000);
-  setInterval(()=>{ if (SYNC.pending.length && SYNC.status !== 'err') flush(); }, 20000);
-  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkVersion(); });
+  setInterval(checkVersion, 10*60*1000);
+  setInterval(()=>{ if (SYNC.pending.length && !quotaActive() && SYNC.status !== 'err') flush(); }, 20000);
+  document.addEventListener('visibilitychange', ()=>{
+    if (document.hidden) return;
+    checkVersion();
+    // no pull just because the tab came back: at most one every 30 minutes
+    if (SYNC_ON && SYNC.fullDone && !quotaActive() && Date.now() - (SYNC.lastOk || 0) > 30*60*1000) syncNow(false);
+  });
   $('#btnView').classList.toggle('on', UI.view==='grid');
   renderCounts();
   try{
@@ -2200,15 +2310,20 @@ async function boot(){
   paintSync();
   if (!myName()) $('#sheetName').classList.add('open');
   if (SYNC_ON){
-    if (SYNC_ON){
-      setTimeout(()=>{ pullClaims(); }, 1200);
-      setInterval(()=>{ if (UI.code) claimCode(UI.code); }, 30000);
-      setInterval(()=>{ pullClaims(); }, 60000);
-      window.addEventListener('beforeunload', ()=>{ if (UI.code) releaseClaim(UI.code); });
-    }
-    window.addEventListener('online', ()=>{ flush(); paintSync(); });
+    if (quotaActive()){ seedSvcFromLocal(); if (SYNC.localCounters && ITEMS.length){ rebuild(UI.code); render(); } }
+    setTimeout(()=>{ pullClaims(); }, 1500);
+    setInterval(()=>{ if (UI.code) claimCode(UI.code); }, 30000);
+    setInterval(()=>{ pullClaims(); }, 5*60*1000);
+    window.addEventListener('beforeunload', ()=>{ if (UI.code) releaseClaim(UI.code); });
+    window.addEventListener('online', ()=>{ if (!quotaActive()){ flush(); syncNow(false); } paintSync(); });
     window.addEventListener('offline', paintSync);
-    setTimeout(()=>{ flush(); syncNow(false); }, 1200);
+    // when the daily quota resets, pick the sync back up on its own
+    if (quotaActive()){
+      const wait = Math.max(5000, SYNC.quotaUntil - Date.now() + 3000);
+      if (wait < 36*60*60*1000) setTimeout(()=>{ SYNC.quotaUntil = 0; SYNC.status = 'idle'; saveSync(); paintSync(); syncNow(false); flush(); }, wait);
+    } else {
+      setTimeout(()=>{ flush(); syncNow(false); }, 1500);
+    }
   }
 
   // test hooks (used to verify the app on the phone and on desktop)
