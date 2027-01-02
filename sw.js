@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'paldose-2.17.5';
+const CACHE_VERSION = 'paldose-2.17.6';
 const NET_TIMEOUT = 8000;   // a stalled mobile connection must not hold the page hostage
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

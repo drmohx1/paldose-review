@@ -589,7 +589,7 @@ input{font-family:inherit;font-size:15px;color:var(--tx)}
 <script>
 'use strict';
 /* ===== PALDOSE image review v2 — all codes, five verdicts ===== */
-const APP_VERSION = '2.17.5';
+const APP_VERSION = '2.17.6';
 const PACK_JSON  = 'https://drmohx1.github.io/paldose-packs/paldose.json';
 const CATS_JSON  = 'https://drmohx1.github.io/paldose-review/categories.json';
 const DRUGS_JSON = 'https://drmohx1.github.io/paldose-review/drugs-mini.json';
@@ -1675,7 +1675,7 @@ async function importFile(file){
 const FB = { apiKey: 'AIzaSyBZxmiBDquf6XvHRzgGdeEtucSdoi-RCLg', projectId: 'paldose-sort',
   authDomain: 'paldose-sort.firebaseapp.com', appId: '1:732163505751:web:4a327fa4143a1b13a76d12' };
 const SYNC_ON = !!(FB.apiKey && FB.projectId);
-const LS_SYNC = 'prv.sync.v1', LS_NAME = 'prv.name';
+const LS_SYNC = 'prv.sync.v1', LS_NAME = 'prv.name', LS_SVC = 'prv.svc.v1';
 const SYNC = { lastSync: 0, pending: [], status: SYNC_ON ? 'idle' : 'off', err: '',
   fullDone: false, lastOk: 0, quotaUntil: 0, localCounters: false };
 
@@ -1684,6 +1684,8 @@ function loadSync(){
   SYNC.lastSync = s.lastSync || 0; SYNC.pending = s.pending || [];
   SYNC.fullDone = !!s.fullDone; SYNC.lastOk = s.lastOk || 0; SYNC.quotaUntil = s.quotaUntil || 0;
   if (SYNC.quotaUntil && SYNC.quotaUntil <= Date.now()) SYNC.quotaUntil = 0;
+  // a device that already holds a full server snapshot only needs deltas from here on
+  if (!SYNC.fullDone && SYNC.lastSync && Object.keys(SVC).length) SYNC.fullDone = true;
   if (quotaActive()) SYNC.status = 'quota';
 }
 function saveSync(){ lsSet(LS_SYNC, { lastSync: SYNC.lastSync, pending: SYNC.pending,
@@ -1782,6 +1784,10 @@ async function pullDelta(sinceMs){
 // SVC = the verdicts as the SERVER has them. The two headline counters read only from here,
 // so a number never moves before the write is confirmed (and never moves on its own).
 let SVC = {};
+// the server's verdicts are kept on the device, so the counters survive a reload without
+// re-reading every document (and a delta pull has something to merge into)
+function loadSvc(){ const s = lsGet(LS_SVC, null); if (s && typeof s === 'object') SVC = s; }
+function saveSvc(){ if (Object.keys(SVC).length) lsSet(LS_SVC, SVC); }
 function svcSet(docs){
   for (const d of docs){
     const p = docToVerdict(d);
@@ -1880,6 +1886,7 @@ async function flush(){
       SYNC.pending.shift(); saveSync();
       if (V[p.code]) SVC[p.code] = V[p.code];
     }
+    saveSvc();
     SYNC.status = 'ok'; SYNC.err = ''; SYNC.lastOk = Date.now(); saveSync();
   } catch(e){
     // a 429 already stopped everything until the quota resets: no retry loop
@@ -1925,11 +1932,12 @@ async function syncNow(full){
   SYNC.status = 'busy'; paintSync();
   try {
     // a full pull costs one read per verdict document, so it runs once per device, then deltas only
-    const needFull = (full === true) || !SYNC.fullDone;
+    const needFull = (full === true) || !SYNC.fullDone || SYNC.localCounters;
     const docs = needFull ? await pullAll() : await pullDelta(SYNC.lastSync || 0);
     if (needFull) SVC = {};
     const n = mergeDocs(docs);
     if (needFull){ SYNC.fullDone = true; await pushLocal(docs); }
+    saveSvc();
     SYNC.status = 'ok'; SYNC.err = ''; SYNC.lastOk = Date.now(); SYNC.localCounters = false;
     saveSync(); paintSync();
     if (ITEMS.length){ rebuild(UI.code); render(); }
@@ -2276,6 +2284,7 @@ async function boot(){
   UI = Object.assign({f:'all', q:'', code:null, view:'card', tier:'unclassified'}, lsGet(LS.ui, {}) || {});
   if (!UI.tier) UI.tier = 'unclassified';
   LINKS = lsGet(LS.links, {}) || {};
+  loadSvc();
   loadSync();
   wire();
   paintVersion();
